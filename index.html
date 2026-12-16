@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Boyer-Moore Majority Voting (K = 2, 3, 4 &amp; General K) — Interactive Visualizer</title>
+<title>Boyer-Moore Majority Voting (General K) — Interactive Visualizer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,66 +12,66 @@
 <style>
 /* ═══════════════════════════════════════════════════════════════════════════
    OBSIDIAN SLATE (Default Dark) + ALABASTER PAPER (Light Toggle)
-   Zero Dotted Background · Zero Grid Paper · Distinct Per-Variable Palette
+   Zero Dotted Background · Zero Operator Coloring · Distinct Per-Term Palette
    ═══════════════════════════════════════════════════════════════════════════ */
 :root, [data-theme="obsidian"] {
-  --bg:           #0c0f14;
-  --bg-wash-1:    rgba(42, 34, 62, 0.36);
-  --bg-wash-2:    rgba(19, 34, 48, 0.48);
-  --surface:      #121720;
+  --bg:           #0b0e14;
+  --bg-wash-1:    rgba(46, 36, 70, 0.34);
+  --bg-wash-2:    rgba(16, 36, 52, 0.46);
+  --surface:      #11161f;
   --elev:         #171e2a;
   --elev-2:       #1e2736;
   --elev-3:       #273347;
-  --line:         #263144;
-  --line-hi:      #3b4b66;
-  --shadow-sm:    0 1px 2px rgba(0, 0, 0, 0.34), 0 3px 10px rgba(0, 0, 0, 0.24);
-  --shadow-md:    0 8px 28px rgba(0, 0, 0, 0.45);
-  --shadow-lg:    0 24px 62px rgba(0, 0, 0, 0.70);
+  --line:         #253044;
+  --line-hi:      #3c4e6b;
+  --shadow-sm:    0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.22);
+  --shadow-md:    0 10px 28px rgba(0, 0, 0, 0.44);
+  --shadow-lg:    0 24px 64px rgba(0, 0, 0, 0.72);
 
   --ink:          #f2f5fa;
-  --ink-2:        #a8b6cc;
-  --ink-3:        #6b7b95;
+  --ink-2:        #a9b8cf;
+  --ink-3:        #6d7e99;
 
-  /* 9 Distinct Semantic Tokens (Synced across Stage, Step Panel, Code, KaTeX, Notes) */
-  --c-arr:        #38bdf8;  /* nums, N, i, x (Array & Stream) */
-  --c-arr-bg:     rgba(56, 189, 248, 0.14);
-  --c-arr-bd:     rgba(56, 189, 248, 0.44);
+  /* 9 Distinct Semantic Tokens — Identifiers & Domain Concepts ONLY (Never Operators/Brackets) */
+  --c-arr:        #38bdf8;  /* nums, N, i, x, Input Stream */
+  --c-arr-bg:     rgba(56, 189, 248, 0.13);
+  --c-arr-bd:     rgba(56, 189, 248, 0.42);
 
-  --c-k:          #c084fc;  /* K, slots, threshold, N/K (Divisor & Bound) */
-  --c-k-bg:       rgba(192, 132, 252, 0.14);
-  --c-k-bd:       rgba(192, 132, 252, 0.45);
+  --c-k:          #c084fc;  /* K, Threshold, Strict Threshold, slots */
+  --c-k-bg:       rgba(192, 132, 252, 0.13);
+  --c-k-bd:       rgba(192, 132, 252, 0.44);
 
-  --c-s1:         #fbbf24;  /* Slot 1: c1, n1, f1, cand[0] */
-  --c-s1-bg:      rgba(251, 191, 36, 0.14);
-  --c-s1-bd:      rgba(251, 191, 36, 0.45);
+  --c-s1:         #fbbf24;  /* Slot 1: c1, n1, f1 */
+  --c-s1-bg:      rgba(251, 191, 36, 0.13);
+  --c-s1-bd:      rgba(251, 191, 36, 0.44);
 
-  --c-s2:         #34d399;  /* Slot 2: c2, n2, f2, cand[1] */
-  --c-s2-bg:      rgba(52, 211, 153, 0.14);
+  --c-s2:         #34d399;  /* Slot 2: c2, n2, f2 */
+  --c-s2-bg:      rgba(52, 211, 153, 0.13);
   --c-s2-bd:      rgba(52, 211, 153, 0.44);
 
-  --c-s3:         #f472b6;  /* Slot 3: c3, n3, f3, cand[2] */
-  --c-s3-bg:      rgba(244, 114, 182, 0.14);
+  --c-s3:         #f472b6;  /* Slot 3: c3, n3, f3 */
+  --c-s3-bg:      rgba(244, 114, 182, 0.13);
   --c-s3-bd:      rgba(244, 114, 182, 0.44);
 
-  --c-s4:         #60a5fa;  /* Slot 4+: cand[j], cnt[j], j, match, empty */
-  --c-s4-bg:      rgba(96, 165, 250, 0.14);
+  --c-s4:         #60a5fa;  /* Slot 4+: cand, cnt, j, match, empty */
+  --c-s4-bg:      rgba(96, 165, 250, 0.13);
   --c-s4-bd:      rgba(96, 165, 250, 0.44);
 
-  --c-win:        #2dd4bf;  /* Verified Winner, ans, freq, TRUE */
-  --c-win-bg:     rgba(45, 212, 191, 0.14);
+  --c-win:        #2dd4bf;  /* Live Frequency, Max Winners, Winner, ans, freq, TRUE */
+  --c-win-bg:     rgba(45, 212, 191, 0.13);
   --c-win-bd:     rgba(45, 212, 191, 0.46);
 
-  --c-cancel:     #fb7185;  /* K-Way Cancellation, FALSE, False Positive */
-  --c-cancel-bg:  rgba(251, 113, 133, 0.14);
+  --c-cancel:     #fb7185;  /* Cancellations, Annihilated, False Positive, FALSE */
+  --c-cancel-bg:  rgba(251, 113, 133, 0.13);
   --c-cancel-bd:  rgba(251, 113, 133, 0.46);
 
-  --c-rule:       #a3e635;  /* Priority Rules, Invariants, Pass Tags */
-  --c-rule-bg:    rgba(163, 230, 53, 0.13);
+  --c-rule:       #a3e635;  /* Priority Rules, Match First, Claim Empty, Pass 1, Pass 2 */
+  --c-rule-bg:    rgba(163, 230, 53, 0.12);
   --c-rule-bd:    rgba(163, 230, 53, 0.42);
 
-  --tile-bg:      #1a2231;
-  --tile-dim:     #121823;
-  --code-bg:      #0e131c;
+  --tile-bg:      #182130;
+  --tile-dim:     #121824;
+  --code-bg:      #0d121b;
   --veil:         rgba(6, 8, 12, 0.74);
 
   --sans:  'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -80,13 +80,13 @@
 
   --ease:   cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --study-w: clamp(405px, 33vw, 495px);
+  --study-w: clamp(410px, 32vw, 490px);
 }
 
 [data-theme="alabaster"] {
   --bg:           #f2f0ec;
-  --bg-wash-1:    rgba(255, 255, 255, 0.88);
-  --bg-wash-2:    rgba(218, 224, 235, 0.42);
+  --bg-wash-1:    rgba(255, 255, 255, 0.90);
+  --bg-wash-2:    rgba(218, 224, 236, 0.44);
   --surface:      #faf9f7;
   --elev:         #ffffff;
   --elev-2:       #f0eee9;
@@ -99,7 +99,7 @@
 
   --ink:          #111827;
   --ink-2:        #4b5563;
-  --ink-3:        #7c8594;
+  --ink-3:        #7b8594;
 
   --c-arr:        #0284c7;
   --c-arr-bg:     rgba(2, 132, 199, 0.10);
@@ -143,7 +143,6 @@
   --veil:         rgba(15, 23, 42, 0.50);
 }
 
-/* Invisible Scrollbars Everywhere */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -165,19 +164,20 @@ html, body {
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 input, select { font: inherit; color: inherit; }
 
-/* Semantic Variable Highlight Spans */
-.hl-arr    { color: var(--c-arr);    font-weight: 700; font-family: var(--mono); }
-.hl-k      { color: var(--c-k);      font-weight: 700; font-family: var(--mono); }
-.hl-s1     { color: var(--c-s1);     font-weight: 700; font-family: var(--mono); }
-.hl-s2     { color: var(--c-s2);     font-weight: 700; font-family: var(--mono); }
-.hl-s3     { color: var(--c-s3);     font-weight: 700; font-family: var(--mono); }
-.hl-s4     { color: var(--c-s4);     font-weight: 700; font-family: var(--mono); }
-.hl-win    { color: var(--c-win);    font-weight: 700; font-family: var(--mono); }
-.hl-cancel { color: var(--c-cancel); font-weight: 700; font-family: var(--mono); }
-.hl-rule   { color: var(--c-rule);   font-weight: 700; font-family: var(--mono); }
+/* Semantic Variable & Term Highlighting (Identifiers & Concepts ONLY) */
+.hl-arr    { color: var(--c-arr);    font-weight: 700; }
+.hl-k      { color: var(--c-k);      font-weight: 700; }
+.hl-s1     { color: var(--c-s1);     font-weight: 700; }
+.hl-s2     { color: var(--c-s2);     font-weight: 700; }
+.hl-s3     { color: var(--c-s3);     font-weight: 700; }
+.hl-s4     { color: var(--c-s4);     font-weight: 700; }
+.hl-win    { color: var(--c-win);    font-weight: 700; }
+.hl-cancel { color: var(--c-cancel); font-weight: 700; }
+.hl-rule   { color: var(--c-rule);   font-weight: 700; }
+.m-id      { font-family: var(--mono); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   APP SHELL — TWO-WING STUDIO
+   STUDIO SHELL
    ═══════════════════════════════════════════════════════════════════════════ */
 .studio {
   display: flex;
@@ -185,31 +185,29 @@ input, select { font: inherit; color: inherit; }
   height: 100vh;
   overflow: hidden;
 }
-
 .canvas-pane {
   flex: 1;
   min-width: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
-  position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 84% 58% at 18% 0%, var(--bg-wash-1) 0%, transparent 68%),
-    radial-gradient(ellipse 72% 54% at 88% 100%, var(--bg-wash-2) 0%, transparent 72%),
+    radial-gradient(ellipse 84% 56% at 18% 0%, var(--bg-wash-1) 0%, transparent 66%),
+    radial-gradient(ellipse 70% 52% at 88% 100%, var(--bg-wash-2) 0%, transparent 72%),
     var(--bg);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   UNIFIED TOP BAR
+   UNIFIED TOP BAR — EFFORTLESS ARBITRARY K PICKER + QUICK DICE
    ═══════════════════════════════════════════════════════════════════════════ */
 .topbar {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 9px 12px;
+  gap: 10px;
+  padding: 9px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
   z-index: 20;
@@ -217,15 +215,15 @@ input, select { font: inherit; color: inherit; }
 .tb-left {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-shrink: 0;
 }
 .brand-badge {
   font-family: var(--mono);
-  font-size: 9.8px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  padding: 3px 7px;
+  letter-spacing: 0.06em;
+  padding: 4px 8px;
   border-radius: 7px;
   background: var(--c-k-bg);
   color: var(--c-k);
@@ -234,64 +232,86 @@ input, select { font: inherit; color: inherit; }
 }
 .brand-name {
   font-weight: 800;
-  font-size: 13px;
+  font-size: 13.5px;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
-.mode-dock {
-  position: relative;
+/* Universal K Selector Dock (Quick Picks + Any K Stepper 2..12) */
+.k-dock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.k-quick {
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border-radius: 11px;
+  border-radius: 10px;
   background: var(--elev-2);
   border: 1px solid var(--line);
-  flex-shrink: 0;
 }
-.mode-slider {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  height: calc(100% - 6px);
-  border-radius: 8px;
-  background: var(--elev);
-  border: 1px solid var(--line-hi);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.28s var(--ease), width 0.28s var(--ease);
-  pointer-events: none;
-  z-index: 0;
-}
-.mode-btn {
-  position: relative;
-  z-index: 1;
+.kq-btn {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 29px;
-  padding: 0 8px;
-  border-radius: 8px;
-  font-size: 11.4px;
+  font-family: var(--mono);
+  font-size: 11px;
   font-weight: 700;
   color: var(--ink-2);
   white-space: nowrap;
-  transition: color 0.16s;
+  transition: background 0.15s, color 0.15s;
 }
-.mode-btn:hover { color: var(--ink); }
-.mode-btn.on { color: var(--ink); }
-.mode-btn .cx {
-  font-family: var(--mono);
-  font-size: 9.4px;
-  font-weight: 700;
-  padding: 1px 4px;
-  border-radius: 5px;
-  background: var(--elev-3);
+.kq-btn:hover { color: var(--ink); background: var(--elev); }
+.kq-btn.on {
+  background: var(--elev);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--c-k-bd);
+}
+.kq-btn .pct {
+  font-size: 9.5px;
   color: var(--ink-3);
+  font-weight: 600;
 }
-.mode-btn.on .cx {
-  background: var(--c-k-bg);
-  color: var(--c-k);
+.kq-btn.on .pct { color: var(--c-k); }
+
+.k-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 10px;
+  background: var(--elev-2);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.ks-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--elev);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: var(--ink);
+  transition: border-color 0.14s, background 0.14s, color 0.14s;
+}
+.ks-btn:hover:not(:disabled) { border-color: var(--c-k-bd); background: var(--c-k-bg); color: var(--c-k); }
+.ks-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.ks-val {
+  min-width: 44px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 11.2px;
 }
 
 .tb-right {
@@ -302,28 +322,19 @@ input, select { font: inherit; color: inherit; }
 }
 .input-pill {
   height: 32px;
-  padding: 0 11px;
+  padding: 0 10px;
   border-radius: 9px;
   background: var(--elev);
   border: 1px solid var(--line);
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-family: var(--mono);
   font-size: 11.2px;
   font-weight: 700;
-  color: var(--ink);
-  transition: border-color 0.16s, background 0.16s;
+  transition: border-color 0.15s, background 0.15s;
 }
 .input-pill:hover { border-color: var(--c-arr-bd); background: var(--elev-2); }
-.input-pill .ip-sub {
-  font-size: 10px;
-  color: var(--c-k);
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--c-k-bg);
-}
-.tb-sep { width: 1px; height: 20px; background: var(--line); margin: 0 2px; }
 .ico-btn {
   height: 32px;
   min-width: 32px;
@@ -338,33 +349,40 @@ input, select { font: inherit; color: inherit; }
   color: var(--ink-2);
   font-size: 11.5px;
   font-weight: 700;
-  transition: border-color 0.16s, color 0.16s, background 0.16s;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.15s var(--spring);
 }
 .ico-btn:hover { color: var(--ink); border-color: var(--line-hi); background: var(--elev-2); }
 .ico-btn svg { width: 15px; height: 15px; }
+.ico-btn.dice-btn:hover { border-color: var(--c-s1-bd); color: var(--c-s1); background: var(--c-s1-bg); }
+.ico-btn.dice-spin svg { animation: diceSpin 0.42s var(--spring); }
+@keyframes diceSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(190deg) scale(1.16); }
+  100% { transform: rotate(360deg) scale(1); }
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   MAIN VISUAL STAGE
+   MAIN STAGE — SPACIOUS, UNCLUTTERED, INTUITION-FIRST
    ═══════════════════════════════════════════════════════════════════════════ */
 .stage-wrap {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px 16px 12px 16px;
+  padding: 16px 18px 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .stage-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 15px;
-  padding: 12px 14px;
+  border-radius: 16px;
+  padding: 14px 16px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .card-head {
   display: flex;
@@ -377,10 +395,9 @@ input, select { font: inherit; color: inherit; }
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   color: var(--ink-2);
 }
 .phase-badge {
@@ -389,75 +406,63 @@ input, select { font: inherit; color: inherit; }
   font-weight: 800;
   padding: 3px 9px;
   border-radius: 999px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   border: 1px solid transparent;
 }
-.phase-badge.p1 { background: var(--c-arr-bg); color: var(--c-arr); border-color: var(--c-arr-bd); }
-.phase-badge.p2 { background: var(--c-k-bg); color: var(--c-k); border-color: var(--c-k-bd); }
-.phase-badge.done { background: var(--c-win-bg); color: var(--c-win); border-color: var(--c-win-bd); }
+.phase-badge.p1   { background: var(--c-arr-bg);    color: var(--c-arr);    border-color: var(--c-arr-bd); }
+.phase-badge.p2   { background: var(--c-k-bg);      color: var(--c-k);      border-color: var(--c-k-bd); }
+.phase-badge.done { background: var(--c-win-bg);    color: var(--c-win);    border-color: var(--c-win-bd); }
+.phase-badge.warn { background: var(--c-cancel-bg); color: var(--c-cancel); border-color: var(--c-cancel-bd); }
 
-.k-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 6px 2px 9px;
-  border-radius: 999px;
-  background: var(--elev-2);
-  border: 1px solid var(--c-k-bd);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.k-step-btn {
-  width: 21px;
-  height: 21px;
-  border-radius: 6px;
-  background: var(--elev);
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: center;
-  color: var(--ink);
-  font-weight: 800;
-  transition: background 0.14s, border-color 0.14s;
-}
-.k-step-btn:hover:not(:disabled) { background: var(--c-k-bg); border-color: var(--c-k-bd); color: var(--c-k); }
-.k-step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
-.rule-strip {
+.kpi-strip {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-family: var(--mono);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--ink-2);
 }
-.rule-chip {
-  padding: 3px 8px;
-  border-radius: 7px;
+.kpi-pill {
+  padding: 4px 10px;
+  border-radius: 8px;
   background: var(--elev);
   border: 1px solid var(--line);
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
+
+.p2-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--elev-2);
+  border: 1px solid var(--line-hi);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  transition: border-color 0.15s, background 0.15s;
+}
+.p2-toggle:hover { border-color: var(--c-k-bd); }
+.p2-toggle.skip { border-color: var(--c-s1-bd); background: var(--c-s1-bg); }
 
 /* Input Array Tape */
 .array-tape {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
   align-items: flex-end;
-  padding-top: 4px;
+  padding-top: 8px;
 }
 .el-cell {
   position: relative;
-  min-width: 44px;
-  height: 52px;
-  padding: 4px 6px;
-  border-radius: 11px;
+  min-width: 48px;
+  height: 56px;
+  padding: 5px 7px;
+  border-radius: 12px;
   background: var(--tile-bg);
   border: 1.5px solid var(--line);
   display: flex;
@@ -469,13 +474,13 @@ input, select { font: inherit; color: inherit; }
 }
 .el-idx {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 9.2px;
   font-weight: 700;
   color: var(--ink-3);
 }
 .el-val {
   font-family: var(--mono);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--ink);
   line-height: 1;
@@ -486,17 +491,17 @@ input, select { font: inherit; color: inherit; }
 .el-cell.slot-2 { border-color: var(--c-s3-bd); background: var(--c-s3-bg); opacity: 1; }
 .el-cell.slot-3 { border-color: var(--c-s4-bd); background: var(--c-s4-bg); opacity: 1; }
 .el-cell.cur {
-  transform: translateY(-4px) scale(1.06);
+  transform: translateY(-5px) scale(1.07);
   border-color: var(--c-arr);
   background: var(--c-arr-bg);
-  box-shadow: 0 0 0 3px var(--c-arr-bg), 0 8px 18px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 0 0 3px var(--c-arr-bg), 0 8px 18px rgba(0, 0, 0, 0.34);
   opacity: 1;
-  z-index: 2;
+  z-index: 3;
 }
 .el-cell.cur-cancel {
   border-color: var(--c-cancel);
   background: var(--c-cancel-bg);
-  box-shadow: 0 0 0 3px var(--c-cancel-bg), 0 8px 18px rgba(0, 0, 0, 0.34);
+  box-shadow: 0 0 0 3px var(--c-cancel-bg), 0 8px 18px rgba(0, 0, 0, 0.36);
 }
 .el-cell.cur-win {
   border-color: var(--c-win);
@@ -505,49 +510,90 @@ input, select { font: inherit; color: inherit; }
 }
 .el-ptr {
   position: absolute;
-  top: -11px;
+  top: -12px;
   left: 50%;
   transform: translateX(-50%);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 8.8px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 5px;
   background: var(--c-arr);
-  color: #081018;
+  color: #071018;
   white-space: nowrap;
 }
 .el-cell.cur-cancel .el-ptr { background: var(--c-cancel); color: #fff; }
-.el-cell.cur-win .el-ptr { background: var(--c-win); color: #061414; }
+.el-cell.cur-win .el-ptr    { background: var(--c-win); color: #051414; }
+.el-xbadge {
+  position: absolute;
+  bottom: -7px;
+  right: -5px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: var(--c-cancel);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+}
 
-/* Middle Split: Candidate Slots + Priority Gate / Cancellation Arena */
+/* Intuition Banner inside Stage */
+.intuition-bar {
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--elev);
+  border: 1px solid var(--line);
+  font-size: 12.2px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.intuition-bar.ib-cancel { border-color: var(--c-cancel-bd); background: var(--c-cancel-bg); color: var(--ink); }
+.intuition-bar.ib-win    { border-color: var(--c-win-bd);    background: var(--c-win-bg);    color: var(--ink); }
+.intuition-bar.ib-rule   { border-color: var(--c-rule-bd);   background: var(--c-rule-bg);   color: var(--ink); }
+.ib-pill {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--elev-2);
+  color: var(--ink);
+  flex-shrink: 0;
+  letter-spacing: 0.05em;
+}
+
+/* Battle Arena Split */
 .stage-split {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 12px;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 14px;
 }
 
 .slots-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
+  gap: 10px;
 }
 .slot-card {
-  border-radius: 13px;
-  padding: 11px 12px;
+  border-radius: 14px;
+  padding: 12px 13px;
   background: var(--elev);
   border: 1.5px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   transition: transform 0.22s var(--spring), border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
-.slot-card.empty { border-style: dashed; opacity: 0.78; }
-.slot-card.act-match  { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); }
+.slot-card.empty      { border-style: dashed; opacity: 0.78; }
+.slot-card.act-match,
 .slot-card.act-claim  { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); }
 .slot-card.act-cancel { border-color: var(--c-cancel) !important; background: var(--c-cancel-bg) !important; }
 .slot-card.act-win    { border-color: var(--c-win) !important; background: var(--c-win-bg) !important; }
-.slot-card.act-reject { border-color: var(--c-cancel) !important; opacity: 0.72; }
+.slot-card.act-reject { border-color: var(--c-cancel) !important; opacity: 0.80; }
 
 .slot-top {
   display: flex;
@@ -557,24 +603,23 @@ input, select { font: inherit; color: inherit; }
 }
 .slot-lbl {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.03em;
 }
 .slot-tag {
   font-family: var(--mono);
   font-size: 9px;
   font-weight: 800;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: var(--elev-2);
   color: var(--ink-2);
   letter-spacing: 0.04em;
 }
-.slot-tag.t-match  { background: var(--c-win-bg); color: var(--c-win); }
-.slot-tag.t-claim  { background: var(--c-rule-bg); color: var(--c-rule); }
+.slot-tag.t-match  { background: var(--c-win-bg);    color: var(--c-win); }
+.slot-tag.t-claim  { background: var(--c-rule-bg);   color: var(--c-rule); }
 .slot-tag.t-cancel { background: var(--c-cancel-bg); color: var(--c-cancel); }
-.slot-tag.t-win    { background: var(--c-win-bg); color: var(--c-win); }
+.slot-tag.t-win    { background: var(--c-win-bg);    color: var(--c-win); }
 .slot-tag.t-reject { background: var(--c-cancel-bg); color: var(--c-cancel); }
 
 .slot-main {
@@ -585,57 +630,69 @@ input, select { font: inherit; color: inherit; }
 }
 .slot-val {
   font-family: var(--mono);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 800;
   line-height: 1;
 }
-.slot-val.vacant { font-size: 14px; color: var(--ink-3); font-weight: 600; }
+.slot-val.vacant { font-size: 13.5px; color: var(--ink-3); font-weight: 600; }
 .slot-cnt-box {
   display: flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 5px;
   font-family: var(--mono);
 }
-.slot-cnt-k { font-size: 10px; color: var(--ink-3); font-weight: 700; }
-.slot-cnt-v { font-size: 16px; font-weight: 800; color: var(--ink); }
+.slot-cnt-k { font-size: 10.5px; color: var(--ink-3); font-weight: 700; }
+.slot-cnt-v { font-size: 17px; font-weight: 800; color: var(--ink); }
 
-.vote-meter {
-  height: 7px;
-  border-radius: 999px;
-  background: var(--elev-2);
-  overflow: hidden;
-  position: relative;
+/* Visual Vote Bricks (Physical Soldier Blocks for Instant Intuition!) */
+.vote-bricks {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 14px;
+  flex-wrap: wrap;
 }
-.vote-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.28s var(--ease);
+.v-brick {
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  transition: transform 0.2s var(--spring), opacity 0.2s;
 }
-.slot-foot {
+.v-brick.ghost {
+  background: var(--elev-2) !important;
+  border: 1px dashed var(--c-cancel);
+}
+.v-brick-empty {
   font-family: var(--mono);
   font-size: 10px;
+  color: var(--ink-3);
+}
+
+.slot-foot {
+  font-family: var(--mono);
+  font-size: 10.2px;
   color: var(--ink-3);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-/* Priority Gate & Cancellation Vault */
+/* Priority Funnel + Elimination Vault */
 .gate-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 .gate-row {
   display: grid;
   grid-template-columns: 24px 1fr auto;
   align-items: center;
-  gap: 8px;
-  padding: 7px 9px;
+  gap: 9px;
+  padding: 8px 10px;
   border-radius: 10px;
   background: var(--elev);
   border: 1px solid var(--line);
-  font-size: 11.4px;
+  font-size: 11.8px;
   transition: border-color 0.18s, background 0.18s;
 }
 .gate-num {
@@ -650,7 +707,7 @@ input, select { font: inherit; color: inherit; }
   display: grid;
   place-items: center;
 }
-.gate-txt { color: var(--ink-2); line-height: 1.35; }
+.gate-txt { color: var(--ink-2); line-height: 1.38; }
 .gate-st {
   font-family: var(--mono);
   font-size: 9.5px;
@@ -660,33 +717,23 @@ input, select { font: inherit; color: inherit; }
   background: var(--elev-2);
   color: var(--ink-3);
 }
-.gate-row.g-hit {
-  border-color: var(--c-rule-bd);
-  background: var(--c-rule-bg);
-}
-.gate-row.g-hit .gate-num { background: var(--c-rule); color: #0b1404; }
+.gate-row.g-hit    { border-color: var(--c-rule-bd); background: var(--c-rule-bg); }
+.gate-row.g-hit .gate-num { background: var(--c-rule); color: #0a1404; }
 .gate-row.g-hit .gate-txt { color: var(--ink); font-weight: 600; }
-.gate-row.g-hit .gate-st  { background: var(--c-rule); color: #0b1404; }
+.gate-row.g-hit .gate-st  { background: var(--c-rule); color: #0a1404; }
 
-.gate-row.g-cancel {
-  border-color: var(--c-cancel-bd);
-  background: var(--c-cancel-bg);
-}
+.gate-row.g-cancel { border-color: var(--c-cancel-bd); background: var(--c-cancel-bg); }
 .gate-row.g-cancel .gate-num { background: var(--c-cancel); color: #fff; }
 .gate-row.g-cancel .gate-txt { color: var(--ink); font-weight: 600; }
 .gate-row.g-cancel .gate-st  { background: var(--c-cancel); color: #fff; }
-
-.gate-row.g-miss { opacity: 0.62; }
-.gate-row.g-miss .gate-st { color: var(--ink-3); }
+.gate-row.g-miss { opacity: 0.58; }
 
 .vault-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11.2px;
   color: var(--ink-2);
-  margin-top: 2px;
 }
 .vault-bar {
   height: 6px;
@@ -710,39 +757,33 @@ input, select { font: inherit; color: inherit; }
 .cancel-tuple {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 3px 7px;
+  gap: 4px;
+  padding: 4px 8px;
   border-radius: 8px;
-  background: var(--c-cancel-bg);
+  background: var(--elev);
   border: 1px solid var(--c-cancel-bd);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--ink);
 }
 .cancel-tuple.latest {
+  background: var(--c-cancel-bg);
   box-shadow: 0 0 0 2px var(--c-cancel-bg);
-  transform: scale(1.03);
 }
-.cancel-tuple .ct-sep { color: var(--c-cancel); font-weight: 800; }
 .tuples-empty {
-  font-family: var(--mono);
-  font-size: 10.8px;
+  font-size: 11.4px;
   color: var(--ink-3);
 }
 
-/* Crisp 1:1 SVG Chart Card */
+/* Crisp 1:1 SVG Frequency Chart */
 .chart-box {
   width: 100%;
-  height: 185px;
-  min-height: 165px;
+  height: 196px;
+  min-height: 175px;
   position: relative;
 }
-.chart-box svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+.chart-box svg { width: 100%; height: 100%; display: block; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    TRANSPORT BAR
@@ -794,13 +835,7 @@ input, select { font: inherit; color: inherit; }
 }
 .spd-btn.on { background: var(--elev); color: var(--ink); box-shadow: var(--shadow-sm); }
 
-.tele-step {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-}
+.tele-step { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .tele-mode {
   font-family: var(--mono);
   font-size: 9.5px;
@@ -848,12 +883,7 @@ input, select { font: inherit; color: inherit; }
   transition: background 0.16s, color 0.16s;
 }
 .stab:hover { background: var(--elev-2); color: var(--ink); }
-.stab.on {
-  background: var(--elev);
-  color: var(--ink);
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--line);
-}
+.stab.on { background: var(--elev); color: var(--ink); box-shadow: var(--shadow-sm); border: 1px solid var(--line); }
 
 .study-body {
   flex: 1;
@@ -892,11 +922,10 @@ input, select { font: inherit; color: inherit; }
 .step-title {
   font-family: var(--serif);
   font-size: 22px;
-  line-height: 1.2;
+  line-height: 1.22;
   font-weight: 400;
   color: var(--ink);
 }
-
 .tex-card {
   padding: 10px 12px;
   border-radius: 12px;
@@ -954,22 +983,18 @@ input, select { font: inherit; color: inherit; }
 .delta-old { color: var(--ink-3); text-decoration: line-through; margin-right: 4px; font-weight: 500; }
 
 /* Tagged Multi-Line Point Explanations — Vertically Centered Tag Pills */
-.points-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
+.points-list { display: flex; flex-direction: column; gap: 7px; }
 .pt-row {
   padding: 9px 11px;
   border-radius: 10px;
   background: var(--elev);
   border: 1px solid var(--line);
   display: grid;
-  grid-template-columns: 74px 1fr;
+  grid-template-columns: 76px 1fr;
   align-items: center;
   gap: 10px;
   font-size: 12.1px;
-  line-height: 1.52;
+  line-height: 1.54;
   color: var(--ink-2);
 }
 .pt-row b { color: var(--ink); }
@@ -1005,7 +1030,8 @@ input, select { font: inherit; color: inherit; }
   justify-content: space-between;
   gap: 10px;
 }
-.verdict-banner.v-win { border-color: var(--c-win-bd); background: var(--c-win-bg); }
+.verdict-banner.v-win  { border-color: var(--c-win-bd);    background: var(--c-win-bg); }
+.verdict-banner.v-fail { border-color: var(--c-cancel-bd); background: var(--c-cancel-bg); }
 .verdict-banner small {
   display: block;
   font-family: var(--mono);
@@ -1021,25 +1047,10 @@ input, select { font: inherit; color: inherit; }
   color: var(--ink);
   margin-top: 2px;
 }
-.verdict-banner .meta {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-2);
-  text-align: right;
-}
+.verdict-banner .meta { font-family: var(--mono); font-size: 11px; color: var(--ink-2); text-align: right; }
 
-.metrics-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.met-card {
-  padding: 8px 9px;
-  border-radius: 10px;
-  background: var(--elev);
-  border: 1px solid var(--line);
-  text-align: center;
-}
+.metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.met-card { padding: 8px 9px; border-radius: 10px; background: var(--elev); border: 1px solid var(--line); text-align: center; }
 .met-k { font-family: var(--mono); font-size: 9.5px; color: var(--ink-3); font-weight: 700; text-transform: uppercase; }
 .met-v { font-family: var(--mono); font-size: 14px; font-weight: 800; color: var(--ink); margin-top: 2px; }
 
@@ -1085,28 +1096,24 @@ input, select { font: inherit; color: inherit; }
   border-radius: 12px;
   padding: 8px 0;
   font-family: var(--mono);
-  font-size: 10.6px;
+  font-size: 10.4px;
   line-height: 1.62;
   overflow-x: auto;
 }
 .code-line {
   display: grid;
-  grid-template-columns: 24px 1fr auto;
+  grid-template-columns: 22px 1fr auto;
   align-items: center;
   gap: 6px;
   padding: 1px 8px;
   border-left: 2.5px solid transparent;
-  min-width: 100%;
   transition: background 0.14s, border-color 0.14s;
 }
-.code-line.active {
-  background: var(--c-arr-bg);
-  border-left-color: var(--c-arr);
-}
-.cl-no { color: var(--ink-3); font-size: 10px; text-align: right; user-select: none; }
+.code-line.active { background: var(--c-arr-bg); border-left-color: var(--c-arr); }
+.cl-no { color: var(--ink-3); font-size: 9.8px; text-align: right; user-select: none; }
 .cl-txt { white-space: pre; color: var(--ink); }
 .cl-hit {
-  font-size: 9.5px;
+  font-size: 9.2px;
   font-weight: 700;
   padding: 0 5px;
   border-radius: 5px;
@@ -1117,11 +1124,7 @@ input, select { font: inherit; color: inherit; }
 .kw { color: var(--c-k); font-weight: 700; }
 .cm { color: var(--ink-3); font-style: italic; }
 
-.legend-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-}
+.legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .leg-item {
   display: flex;
   align-items: center;
@@ -1136,36 +1139,13 @@ input, select { font: inherit; color: inherit; }
 .leg-sw { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
 
 /* Analysis Tab */
-.cx-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-.cx-card {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--elev);
-  border: 1px solid var(--line);
-}
-.cx-card small {
-  font-family: var(--mono);
-  font-size: 9.5px;
-  font-weight: 800;
-  color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.cx-card .cx-val {
-  font-family: var(--mono);
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--ink);
-  margin-top: 3px;
-}
+.cx-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.cx-card { padding: 10px 12px; border-radius: 12px; background: var(--elev); border: 1px solid var(--line); }
+.cx-card small { font-family: var(--mono); font-size: 9.5px; font-weight: 800; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.cx-card .cx-val { font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--ink); margin-top: 3px; }
 .cx-card .cx-sub { font-size: 11px; color: var(--ink-2); margin-top: 3px; }
 
-.proof-bullets { display: flex; flex-direction: column; gap: 7px; }
-.bench-list { display: flex; flex-direction: column; gap: 7px; }
+.proof-bullets, .bench-list { display: flex; flex-direction: column; gap: 7px; }
 .bench-row {
   padding: 9px 11px;
   border-radius: 10px;
@@ -1176,20 +1156,14 @@ input, select { font: inherit; color: inherit; }
   gap: 5px;
 }
 .bench-row.cur { border-color: var(--c-k-bd); background: var(--c-k-bg); }
-.bench-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11.5px;
-  font-weight: 700;
-}
+.bench-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; }
 .bench-ops { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
 .bench-bar { height: 6px; border-radius: 999px; background: var(--elev-2); overflow: hidden; }
 .bench-fill { height: 100%; border-radius: 999px; background: var(--c-arr); }
 .bench-row.cur .bench-fill { background: var(--c-k); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   MODALS — SETTINGS STUDIO & WIDE NOTES MONOGRAPH
+   WIDE MODALS — GENEROUS HORIZONTAL BREATHING ROOM
    ═══════════════════════════════════════════════════════════════════════════ */
 .modal-veil {
   position: fixed;
@@ -1199,13 +1173,13 @@ input, select { font: inherit; color: inherit; }
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 18px;
   z-index: 60;
 }
 .modal-veil.open { display: flex; }
 .modal-box {
-  width: min(680px, calc(100vw - 32px));
-  max-height: calc(100vh - 40px);
+  width: min(1080px, calc(100vw - 36px));
+  max-height: calc(100vh - 36px);
   background: var(--surface);
   border: 1px solid var(--line-hi);
   border-radius: 18px;
@@ -1215,19 +1189,19 @@ input, select { font: inherit; color: inherit; }
   overflow: hidden;
 }
 .modal-box.wide {
-  width: min(1160px, calc(100vw - 40px));
+  width: min(1240px, calc(100vw - 36px));
 }
 .modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--line);
   flex-shrink: 0;
 }
 .modal-head h2 {
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 400;
   letter-spacing: -0.01em;
 }
@@ -1247,20 +1221,43 @@ input, select { font: inherit; color: inherit; }
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 18px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Wide 2-Column Settings Studio */
+.studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.studio-col {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+.studio-panel {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--elev);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
 }
 
 .in-field { display: flex; flex-direction: column; gap: 6px; }
 .in-field label { font-size: 12px; font-weight: 700; color: var(--ink-2); }
 .in-field input[type="text"], .in-field input[type="number"] {
   width: 100%;
-  height: 38px;
+  height: 40px;
   padding: 0 12px;
   border-radius: 10px;
-  background: var(--elev);
+  background: var(--code-bg);
   border: 1px solid var(--line);
   font-family: var(--mono);
   font-size: 13px;
@@ -1269,135 +1266,181 @@ input, select { font: inherit; color: inherit; }
 }
 .in-field input:focus { border-color: var(--c-arr); }
 
-.k-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+.k-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .k-pill {
   padding: 6px 10px;
   border-radius: 9px;
-  background: var(--elev);
+  background: var(--elev-2);
   border: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 11.2px;
   font-weight: 700;
   color: var(--ink-2);
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .k-pill:hover { border-color: var(--c-k-bd); color: var(--ink); }
-.k-pill.on { background: var(--c-k-bg); border-color: var(--c-k-bd); color: var(--c-k); }
+.k-pill.on { background: var(--c-k-bg); border-color: var(--c-k-bd); color: var(--ink); }
 
 .status-bar {
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 10px;
   font-family: var(--mono);
   font-size: 11.5px;
+  line-height: 1.5;
   border: 1px solid var(--line);
-  background: var(--elev);
+  background: var(--code-bg);
   color: var(--ink-2);
 }
-.status-bar.ok  { background: var(--c-win-bg); border-color: var(--c-win-bd); color: var(--c-win); }
+.status-bar.ok  { background: var(--c-win-bg);    border-color: var(--c-win-bd);    color: var(--ink); }
 .status-bar.err { background: var(--c-cancel-bg); border-color: var(--c-cancel-bd); color: var(--c-cancel); }
 
-.preset-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+/* Dice Randomizer Card */
+.dice-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.size-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.size-row input[type="range"] { flex: 1; accent-color: var(--c-arr); cursor: pointer; }
+.winner-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.w-pill {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--elev-2);
+  border: 1px solid var(--line);
+  font-size: 11.2px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.w-pill.on { background: var(--c-arr-bg); border-color: var(--c-arr-bd); color: var(--ink); }
+
+.btn-dice {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--c-s1-bg);
+  border: 1px solid var(--c-s1-bd);
+  color: var(--c-s1);
+  font-weight: 800;
+  font-size: 12.2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 7px;
+  transition: background 0.15s, transform 0.12s var(--spring);
+}
+.btn-dice:hover { background: var(--c-s1); color: #120c02; }
+.btn-dice:active { transform: scale(0.97); }
+.btn-dice svg { width: 16px; height: 16px; }
+
+/* K-Specific Scenarios Grid */
+.scenario-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .preset-btn {
   text-align: left;
-  padding: 9px 11px;
-  border-radius: 11px;
+  padding: 10px 13px;
+  border-radius: 12px;
   background: var(--elev);
   border: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  transition: border-color 0.15s, background 0.15s;
+  gap: 4px;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s var(--spring);
 }
-.preset-btn:hover { border-color: var(--c-arr-bd); background: var(--elev-2); }
-.preset-btn strong { font-size: 12px; color: var(--ink); }
-.preset-btn span { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+.preset-btn:hover { border-color: var(--c-arr-bd); background: var(--elev-2); transform: translateX(2px); }
+.preset-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.preset-btn strong { font-size: 12.5px; color: var(--ink); }
+.preset-badge {
+  font-family: var(--mono);
+  font-size: 9.8px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--elev-2);
+  color: var(--ink-2);
+}
+.preset-arr { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+.preset-why { font-size: 11.4px; color: var(--ink-3); line-height: 1.4; }
 
-.rand-row {
+.modal-foot {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--elev);
-  border: 1px solid var(--line);
-}
-.rand-row label { font-size: 11.5px; font-weight: 700; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
-.rand-row select, .rand-row input[type="number"] {
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 8px;
-  background: var(--elev-2);
-  border: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--ink);
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  flex-shrink: 0;
 }
 .btn-pri {
-  height: 36px;
-  padding: 0 16px;
+  height: 38px;
+  padding: 0 18px;
   border-radius: 10px;
   background: var(--c-arr);
-  color: #07121a;
+  color: #06121b;
   font-weight: 800;
   font-size: 12.5px;
-  transition: opacity 0.15s;
 }
-.btn-pri:hover { opacity: 0.9; }
-.btn-pri:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-pri:hover { opacity: 0.92; }
+.btn-pri:disabled { opacity: 0.38; cursor: not-allowed; }
 .btn-sec {
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 9px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
   background: var(--elev-2);
   border: 1px solid var(--line-hi);
   font-weight: 700;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink);
 }
-.btn-sec:hover { border-color: var(--c-k-bd); color: var(--c-k); }
+.btn-sec:hover { border-color: var(--c-k-bd); }
 
 /* Notes Modal Grid */
 .notes-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 .note-card {
   min-width: 0;
-  padding: 14px 16px;
+  padding: 15px 17px;
   border-radius: 14px;
   background: var(--elev);
   border: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
+}
+.note-card.highlight-card {
+  border-color: var(--c-s1-bd);
+  background: linear-gradient(135deg, var(--c-s1-bg), var(--elev) 58%);
 }
 .note-card h3 {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink);
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 .note-card p, .note-card li {
-  font-size: 12.4px;
-  line-height: 1.58;
+  font-size: 12.5px;
+  line-height: 1.6;
   color: var(--ink-2);
 }
-.note-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
+.note-card ul { padding-left: 17px; display: flex; flex-direction: column; gap: 6px; }
 .note-tex {
-  padding: 9px 10px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: var(--code-bg);
   border: 1px solid var(--line);
@@ -1405,20 +1448,12 @@ input, select { font: inherit; color: inherit; }
   text-align: center;
   max-width: 100%;
 }
-.note-tex .katex { font-size: 0.86em; }
-.notes-tbl {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-.notes-tbl th, .notes-tbl td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-}
+.note-tex .katex { font-size: 0.88em; }
+.notes-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.notes-tbl th, .notes-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
 .notes-tbl th {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 10.2px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ink-3);
@@ -1431,26 +1466,19 @@ input, select { font: inherit; color: inherit; }
 @media (max-width: 1520px) {
   .brand-name { display: none; }
 }
-@media (max-width: 1360px) {
-  .input-pill .ip-sub { display: none; }
-  .tb-sep { display: none; }
+@media (max-width: 1320px) {
   .notes-lbl { display: none; }
+  .kq-btn .pct { display: none; }
 }
-@media (max-width: 1180px) {
-  .mode-btn .cx { display: none; }
-  .mode-btn { padding: 0 7px; font-size: 11px; }
+@media (max-width: 1140px) {
+  .stage-split { grid-template-columns: 1fr; }
   .brand-badge { display: none; }
 }
-@media (max-width: 1120px) {
-  .stage-split { grid-template-columns: 1fr; }
-}
 @media (max-width: 960px) {
-  .notes-grid-2, .preset-grid { grid-template-columns: 1fr; }
+  .notes-grid-2, .studio-grid { grid-template-columns: 1fr; }
   .study-pane {
     position: fixed;
-    right: 0;
-    top: 0;
-    bottom: 0;
+    right: 0; top: 0; bottom: 0;
     z-index: 45;
     width: min(92vw, 430px);
     box-shadow: var(--shadow-lg);
@@ -1466,25 +1494,33 @@ input, select { font: inherit; color: inherit; }
   <main class="canvas-pane">
     <header class="topbar">
       <div class="tb-left">
-        <span class="brand-badge">LC 169·229</span>
-        <span class="brand-name">Boyer-Moore</span>
+        <span class="brand-badge">BOYER-MOORE</span>
+        <span class="brand-name">Majority Voting</span>
       </div>
 
-      <nav class="mode-dock" id="modeDock" role="tablist" aria-label="Boyer-Moore K Mode">
-        <div class="mode-slider" id="modeSlider"></div>
-        <button class="mode-btn" data-mode="k2" role="tab">K=2 <span class="cx">50%</span></button>
-        <button class="mode-btn on" data-mode="k3" role="tab">K=3 <span class="cx">33%</span></button>
-        <button class="mode-btn" data-mode="k4" role="tab">K=4 <span class="cx">25%</span></button>
-        <button class="mode-btn" data-mode="kgen" role="tab">Gen K <span class="cx">N/K</span></button>
-      </nav>
+      <!-- UNIVERSAL K PICKER (Quick Fractions + Any K from 2 to 12) -->
+      <div class="k-dock" aria-label="Choose Any K">
+        <div class="k-quick" id="kQuick">
+          <button class="kq-btn" data-k="2"><span class="hl-k">K</span> = 2 <span class="pct">50%</span></button>
+          <button class="kq-btn on" data-k="3"><span class="hl-k">K</span> = 3 <span class="pct">33%</span></button>
+          <button class="kq-btn" data-k="4"><span class="hl-k">K</span> = 4 <span class="pct">25%</span></button>
+          <button class="kq-btn" data-k="5"><span class="hl-k">K</span> = 5 <span class="pct">20%</span></button>
+        </div>
+        <div class="k-stepper" title="Dial any K from 2 to 12">
+          <button class="ks-btn" id="topKDec">−</button>
+          <span class="ks-val" id="topKVal"><span class="hl-k">K</span> = 3</span>
+          <button class="ks-btn" id="topKInc">+</button>
+        </div>
+      </div>
 
       <div class="tb-right">
-        <button class="input-pill" id="btnInput" title="Configure Array & K (Shortcut: S)">
-          <span id="inSummary">N = 7</span>
-          <span class="ip-sub" id="inSub">K=3 · &gt;2</span>
+        <button class="input-pill" id="btnInput" title="Configure Array, Scenarios & K (Shortcut: S)">
+          <span id="inSummary"></span>
         </button>
-        <span class="tb-sep"></span>
-        <button class="ico-btn" id="btnNotes" title="Rules, Proofs & Telemetry (Shortcut: N)">
+        <button class="ico-btn dice-btn" id="btnQuickDice" title="Roll Dice: Fresh Random Array for Active K (Shortcut: D)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+        </button>
+        <button class="ico-btn" id="btnNotes" title="Rules, Pass-2 Proof & Telemetry (Shortcut: N)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
           <span class="notes-lbl">Notes</span>
         </button>
@@ -1550,14 +1586,14 @@ input, select { font: inherit; color: inherit; }
         <div class="tex-card" id="sTex"></div>
         <div class="sec-lbl"><span>State &amp; Changing Values</span><span id="sPhaseTag"></span></div>
         <div class="delta-grid" id="sDeltas"></div>
-        <div class="sec-lbl"><span>Step Rules, Priority &amp; Proof</span></div>
+        <div class="sec-lbl"><span>Step Rules, Priority &amp; Intuition</span></div>
         <div class="points-list" id="sPoints"></div>
         <div class="verdict-banner" id="sVerdict">
           <div>
             <small id="vLbl">SURVIVING CANDIDATES</small>
             <div class="val" id="vVal">—</div>
           </div>
-          <div class="meta" id="vMeta">threshold &gt; 2</div>
+          <div class="meta" id="vMeta"></div>
         </div>
         <div class="metrics-row" id="sMetrics"></div>
         <button class="code-jump" id="btnCodeJump">Jump to active Java line →</button>
@@ -1573,79 +1609,96 @@ input, select { font: inherit; color: inherit; }
           </button>
         </div>
         <div class="code-box" id="codeBox"></div>
-        <div class="sec-lbl"><span>Semantic Variable Color Legend</span></div>
+        <div class="sec-lbl"><span>Semantic Color Legend (Zero Operator Coloring)</span></div>
         <div class="legend-grid">
-          <div class="leg-item"><span class="leg-sw" style="background:var(--c-arr)"></span><span class="hl-arr">nums</span>, <span class="hl-arr">N</span>, <span class="hl-arr">i</span>, <span class="hl-arr">x</span></div>
-          <div class="leg-item"><span class="leg-sw" style="background:var(--c-k)"></span><span class="hl-k">K</span>, <span class="hl-k">slots</span>, <span class="hl-k">threshold</span></div>
-          <div class="leg-item"><span class="leg-sw" style="background:var(--c-s1)"></span><span class="hl-s1">c1</span>, <span class="hl-s1">n1</span>, <span class="hl-s1">f1</span> (Slot 1)</div>
-          <div class="leg-item"><span class="leg-sw" style="background:var(--c-s2)"></span><span class="hl-s2">c2</span>, <span class="hl-s2">n2</span>, <span class="hl-s2">f2</span> (Slot 2)</div>
-          <div class="leg-item"><span class="leg-sw" style="background:var(--c-s3)"></span><span class="hl-s3">c3</span>, <span class="hl-s3">n3</span>, <span class="hl-s3">f3</span> (Slot 3)</div>
-          <div class="leg-item"><span class="leg-sw" style="background:var(--c-s4)"></span><span class="hl-s4">cand</span>, <span class="hl-s4">cnt</span>, <span class="hl-s4">j</span> (Slots 4+)</div>
-          <div class="leg-item"><span class="leg-sw" style="background:var(--c-win)"></span><span class="hl-win">ans</span>, <span class="hl-win">freq</span>, <span class="hl-win">TRUE</span></div>
-          <div class="leg-item"><span class="leg-sw" style="background:var(--c-cancel)"></span><span class="hl-cancel">CANCEL</span>, <span class="hl-cancel">FALSE</span></div>
+          <div class="leg-item"><span class="leg-sw" style="background:var(--c-arr)"></span><span class="hl-arr m-id">nums</span>, <span class="hl-arr m-id">N</span>, <span class="hl-arr m-id">i</span>, <span class="hl-arr m-id">x</span></div>
+          <div class="leg-item"><span class="leg-sw" style="background:var(--c-k)"></span><span class="hl-k m-id">K</span>, <span class="hl-k">Threshold</span>, <span class="hl-k m-id">slots</span></div>
+          <div class="leg-item"><span class="leg-sw" style="background:var(--c-s1)"></span><span class="hl-s1 m-id">c1</span>, <span class="hl-s1 m-id">n1</span>, <span class="hl-s1 m-id">f1</span> (Slot 1)</div>
+          <div class="leg-item"><span class="leg-sw" style="background:var(--c-s2)"></span><span class="hl-s2 m-id">c2</span>, <span class="hl-s2 m-id">n2</span>, <span class="hl-s2 m-id">f2</span> (Slot 2)</div>
+          <div class="leg-item"><span class="leg-sw" style="background:var(--c-s3)"></span><span class="hl-s3 m-id">c3</span>, <span class="hl-s3 m-id">n3</span>, <span class="hl-s3 m-id">f3</span> (Slot 3)</div>
+          <div class="leg-item"><span class="leg-sw" style="background:var(--c-s4)"></span><span class="hl-s4 m-id">cand</span>, <span class="hl-s4 m-id">cnt</span>, <span class="hl-s4 m-id">j</span> (Slots 4+)</div>
+          <div class="leg-item"><span class="leg-sw" style="background:var(--c-win)"></span><span class="hl-win">Winner</span>, <span class="hl-win m-id">ans</span>, <span class="hl-win m-id">freq</span></div>
+          <div class="leg-item"><span class="leg-sw" style="background:var(--c-cancel)"></span><span class="hl-cancel">Cancellation</span>, <span class="hl-cancel">False Pos</span></div>
         </div>
       </section>
 
       <!-- TAB 3: ANALYSIS & LIVE BENCHMARK -->
       <section class="tab-panel" id="tab-analysis">
         <div class="cx-row" id="cxRow"></div>
-        <div class="sec-lbl"><span>Rules, Regulations &amp; Constant Factors</span></div>
+        <div class="sec-lbl"><span>Core Rules, Pass-2 Necessity &amp; Constants</span></div>
         <div class="proof-bullets" id="proofList"></div>
-        <div class="sec-lbl"><span>Live Operation Benchmark on Active nums</span></div>
+        <div class="sec-lbl"><span>Live Operation Benchmark on Active Array</span></div>
         <div class="bench-list" id="benchList"></div>
       </section>
     </div>
   </aside>
 </div>
 
-<!-- ═══════════════════ SETTINGS / INPUT STUDIO MODAL ═══════════════════ -->
+<!-- ═══════════════════ WIDE INPUT ARRAY & K STUDIO MODAL ═══════════════════ -->
 <div class="modal-veil" id="settingsModal" aria-hidden="true">
   <div class="modal-box" role="dialog" aria-modal="true" aria-label="Input Array & K Studio">
     <div class="modal-head">
-      <h2>Input Array &amp; K Studio</h2>
+      <h2>Input Array &amp; <span class="hl-k m-id">K</span> Scenario Studio</h2>
       <button class="modal-close" data-close="settingsModal">✕</button>
     </div>
     <div class="modal-body">
-      <div class="in-field">
-        <label for="inArray">Input Array <span class="hl-arr">nums</span> (1 to 32 integers, comma or space separated, range −999 .. 999)</label>
-        <input type="text" id="inArray" value="1, 2, 3, 1, 2, 1, 2" placeholder="e.g. 2, 2, 1, 1, 1, 2, 2">
-      </div>
+      <div class="studio-grid">
+        <!-- LEFT COLUMN: K CHOOSER + CUSTOM INPUT + DICE RANDOMIZER -->
+        <div class="studio-col">
+          <div class="studio-panel">
+            <div class="sec-lbl"><span>1. Choose Any Divisor <span class="hl-k m-id">K</span> (2 .. 12)</span><span id="modalPctLbl"></span></div>
+            <div class="k-pills" id="modalKPills"></div>
+            <div class="size-row">
+              <span>Custom <span class="hl-k m-id">K</span></span>
+              <input type="range" id="modalKSlider" min="2" max="12" value="3">
+              <strong style="min-width:44px;text-align:right"><span class="hl-k m-id" id="modalKNum">3</span></strong>
+            </div>
+          </div>
 
-      <div class="in-field">
-        <label>Target Majority Threshold <span class="hl-k">K</span> (strictly &gt; ⌊<span class="hl-arr">N</span> / <span class="hl-k">K</span>⌋, uses <span class="hl-k">K</span> − 1 candidate slots)</label>
-        <div class="k-pills" id="kPills">
-          <button class="k-pill" data-k="2">K = 2 (&gt; 50%)</button>
-          <button class="k-pill on" data-k="3">K = 3 (&gt; 33.3%)</button>
-          <button class="k-pill" data-k="4">K = 4 (&gt; 25%)</button>
-          <button class="k-pill" data-k="5">K = 5 (&gt; 20%)</button>
-          <button class="k-pill" data-k="6">K = 6 (&gt; 16.7%)</button>
-          <button class="k-pill" data-k="7">K = 7 (&gt; 14.3%)</button>
-          <button class="k-pill" data-k="8">K = 8 (&gt; 12.5%)</button>
+          <div class="studio-panel">
+            <div class="sec-lbl"><span>2. Custom Input Array <span class="hl-arr m-id">nums</span></span><span>Auto-Validated</span></div>
+            <div class="in-field">
+              <label for="inArray">Enter 1 to 32 integers (comma or space separated, −999 .. 999)</label>
+              <input type="text" id="inArray" value="1, 2, 3, 1, 2, 1, 2" placeholder="e.g. 7, 7, 3, 7, 4, 7, 2">
+            </div>
+            <div class="status-bar ok" id="inStatus"></div>
+          </div>
+
+          <div class="studio-panel">
+            <div class="sec-lbl"><span>3. Dice Random Array Generator</span><span id="randSizeLbl"></span></div>
+            <div class="dice-controls">
+              <div class="size-row">
+                <span>Array Size <span class="hl-arr m-id">N</span></span>
+                <input type="range" id="randN" min="4" max="26" value="10">
+                <strong style="min-width:30px;text-align:right"><span class="hl-arr m-id" id="randNVal">10</span></strong>
+              </div>
+              <div class="winner-pills" id="winnerPills">
+                <button class="w-pill on" data-w="auto">Balanced Random</button>
+                <button class="w-pill" data-w="0">0 Winners (Trap)</button>
+                <button class="w-pill" data-w="1">1 Winner</button>
+                <button class="w-pill" data-w="max">Max Winners</button>
+              </div>
+              <button class="btn-dice" id="btnGenRand">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+                <span>Roll Dice for <span class="hl-k m-id" id="diceKLbl">K = 3</span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: SCENARIOS TAILORED EXCLUSIVELY TO SELECTED K -->
+        <div class="studio-col">
+          <div class="sec-lbl">
+            <span id="scenarioHead">Scenarios Built Specifically for K = 3</span>
+            <span>Click to Load</span>
+          </div>
+          <div class="scenario-list" id="scenarioList"></div>
         </div>
       </div>
-
-      <div class="status-bar ok" id="inStatus">Valid array · N = 7 · threshold &gt; 2</div>
-
-      <div class="sec-lbl"><span>Curated Test Cases &amp; Rule Traps</span></div>
-      <div class="preset-grid" id="presetGrid"></div>
-
-      <div class="sec-lbl"><span>Random Array Generator</span></div>
-      <div class="rand-row">
-        <label>Length <span class="hl-arr">N</span>
-          <input type="number" id="randN" min="4" max="24" value="11" style="width:64px">
-        </label>
-        <label>Seeded Winners
-          <select id="randW">
-            <option value="0">0 (False-Positive Trap)</option>
-            <option value="1" selected>1 Guaranteed Winner</option>
-            <option value="2">2 Winners (if K ≥ 3)</option>
-            <option value="max">Max (K − 1 Winners)</option>
-          </select>
-        </label>
-        <button class="btn-sec" id="btnGenRand">Generate Random</button>
-      </div>
-
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+    </div>
+    <div class="modal-foot">
+      <span style="font-size:11.5px;color:var(--ink-3)">Tip: Press <b style="color:var(--ink)">D</b> anytime outside modals to roll a new random array for the active <span class="hl-k m-id">K</span>.</span>
+      <div style="display:flex; gap:8px;">
         <button class="btn-sec" data-close="settingsModal">Cancel</button>
         <button class="btn-pri" id="btnApply">Apply &amp; Trace</button>
       </div>
@@ -1653,11 +1706,11 @@ input, select { font: inherit; color: inherit; }
   </div>
 </div>
 
-<!-- ═══════════════════ ALGORITHM NOTES & PROOFS MODAL ═══════════════════ -->
+<!-- ═══════════════════ WIDE ALGORITHM NOTES & PROOFS MODAL ═══════════════════ -->
 <div class="modal-veil" id="notesModal" aria-hidden="true">
-  <div class="modal-box wide" role="dialog" aria-modal="true" aria-label="Boyer-Moore Rules & Mathematical Proofs">
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-label="Boyer-Moore Rules, Pass-2 Proof & Telemetry">
     <div class="modal-head">
-      <h2>Boyer-Moore Majority Voting — Rules, Proofs &amp; Constant Factors</h2>
+      <h2>Boyer-Moore Majority Voting — Intuition, Pass-2 Necessity &amp; Proofs</h2>
       <button class="modal-close" data-close="notesModal">✕</button>
     </div>
     <div class="modal-body" id="notesBody"></div>
@@ -1669,23 +1722,56 @@ input, select { font: inherit; color: inherit; }
 'use strict';
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   1. SEMANTIC HIGHLIGHT & KATEX HELPERS
+   1. STRICT SEMANTIC HIGHLIGHTING HELPERS (ZERO OPERATOR/BRACKET COLORING!)
    ═══════════════════════════════════════════════════════════════════════════ */
 const H = {
-  arr:    (s) => `<span class="hl-arr">${s}</span>`,
-  k:      (s) => `<span class="hl-k">${s}</span>`,
-  s1:     (s) => `<span class="hl-s1">${s}</span>`,
-  s2:     (s) => `<span class="hl-s2">${s}</span>`,
-  s3:     (s) => `<span class="hl-s3">${s}</span>`,
-  s4:     (s) => `<span class="hl-s4">${s}</span>`,
-  win:    (s) => `<span class="hl-win">${s}</span>`,
-  cancel: (s) => `<span class="hl-cancel">${s}</span>`,
-  rule:   (s) => `<span class="hl-rule">${s}</span>`,
+  arr:    (s) => `<span class="hl-arr m-id">${s}</span>`,
+  arrT:   (s) => `<span class="hl-arr">${s}</span>`,
+  k:      (s) => `<span class="hl-k m-id">${s}</span>`,
+  kT:     (s) => `<span class="hl-k">${s}</span>`,
+  s1:     (s) => `<span class="hl-s1 m-id">${s}</span>`,
+  s2:     (s) => `<span class="hl-s2 m-id">${s}</span>`,
+  s3:     (s) => `<span class="hl-s3 m-id">${s}</span>`,
+  s4:     (s) => `<span class="hl-s4 m-id">${s}</span>`,
+  win:    (s) => `<span class="hl-win m-id">${s}</span>`,
+  winT:   (s) => `<span class="hl-win">${s}</span>`,
+  cancel: (s) => `<span class="hl-cancel m-id">${s}</span>`,
+  cancelT:(s) => `<span class="hl-cancel">${s}</span>`,
+  rule:   (s) => `<span class="hl-rule m-id">${s}</span>`,
+  ruleT:  (s) => `<span class="hl-rule">${s}</span>`,
   slot:   (j, s) => {
     const cls = ['hl-s1', 'hl-s2', 'hl-s3', 'hl-s4'][Math.min(j, 3)];
-    return `<span class="${cls}">${s}</span>`;
+    return `<span class="${cls} m-id">${s}</span>`;
   }
 };
+
+/* Helper: render slot variable name with ZERO colored brackets! */
+function slotVarHtml(implMode, j, kind) {
+  if (implMode === 'kgen') {
+    const base = kind === 'c' ? 'cand' : (kind === 'n' ? 'cnt' : 'freq');
+    return `${H.slot(j, base)}[${j}]`;
+  }
+  const base = kind === 'c' ? `c${j + 1}` : (kind === 'n' ? `n${j + 1}` : `f${j + 1}`);
+  return H.slot(j, base);
+}
+
+function slotVarTex(implMode, j, kind) {
+  const tk = slotMeta(j).tk;
+  if (implMode === 'kgen') {
+    const base = kind === 'c' ? '\\text{cand}' : (kind === 'n' ? '\\text{cnt}' : '\\text{freq}');
+    return `${tc(tk, base)}[${j}]`;
+  }
+  const base = kind === 'c' ? `c_${j + 1}` : (kind === 'n' ? `n_${j + 1}` : `f_${j + 1}`);
+  return tc(tk, base);
+}
+
+function slotPlainName(implMode, j, kind) {
+  if (implMode === 'kgen') {
+    const base = kind === 'c' ? 'cand' : (kind === 'n' ? 'cnt' : 'freq');
+    return `${base}[${j}]`;
+  }
+  return kind === 'c' ? `c${j + 1}` : (kind === 'n' ? `n${j + 1}` : `f${j + 1}`);
+}
 
 const SLOT_COLORS = [
   { css: 'var(--c-s1)', bg: 'var(--c-s1-bg)', bd: 'var(--c-s1-bd)', tk: 's1', cls: 't-s1', pill: 'p-s1' },
@@ -1732,37 +1818,34 @@ function pctStr(k) {
   return Number.isInteger(v) ? `${v}%` : `${v.toFixed(1)}%`;
 }
 
-function slotName(mode, j) {
-  if (mode === 'kgen') return { c: `cand[${j}]`, n: `cnt[${j}]`, f: `freq[${j}]` };
-  return { c: `c${j + 1}`, n: `n${j + 1}`, f: `f${j + 1}` };
+function implModeFor(k) {
+  if (k === 2) return 'k2';
+  if (k === 3) return 'k3';
+  if (k === 4) return 'k4';
+  return 'kgen';
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   2. JAVA CODE DEFINITIONS (MINIMAL CONSTANT FACTORS, CLEAN COPY SUPPORT)
+   2. CLEAN JAVA IMPLEMENTATIONS (ZERO LEETCODE NUMBERS, MINIMAL CONSTANTS)
    ═══════════════════════════════════════════════════════════════════════════ */
 const METHOD_META = {
   k2: {
-    label: 'Java · K = 2 Majority (> N/2 · LC 169)',
+    label: 'Java · K = 2 Majority (> N / 2)',
     time: 'Θ(N)',
     space: 'O(1)',
-    timeSub: '1 pass if guaranteed · 2 passes with verification',
+    timeSub: '1 pass if majority guaranteed · 2 passes in general',
     spaceSub: '2 scalar registers (c1, n1) — zero heap',
-    code: [
+    codeVerify: [
       'class Solution {',
-      '    public List<Integer> majorityElementK2(int[] nums) {',
-      '        int c1 = 0, n1 = 0; // K - 1 = 1 candidate slot',
-      '        // Pass 1: 2-way cancellation voting',
+      '    public List<Integer> majorityK2(int[] nums) {',
+      '        int c1 = 0, n1 = 0; // K - 1 = 1 slot',
+      '        // Pass 1: 2-way pair cancellation',
       '        for (int x : nums) {',
-      '            if (n1 > 0 && x == c1) {',
-      '                n1++;',
-      '            } else if (n1 == 0) {',
-      '                c1 = x;',
-      '                n1 = 1;',
-      '            } else {',
-      '                n1--; // cancel pair (c1, x)',
-      '            }',
+      '            if (n1 > 0 && x == c1) n1++;',
+      '            else if (n1 == 0) { c1 = x; n1 = 1; }',
+      '            else n1--; // cancel pair (c1, x)',
       '        }',
-      '        // Pass 2: verify (skippable ONLY if > N/2 is guaranteed)',
+      '        // Pass 2: verify (needed if majority not guaranteed)',
       '        List<Integer> ans = new ArrayList<>(1);',
       '        if (n1 == 0) return ans;',
       '        int f1 = 0;',
@@ -1774,33 +1857,50 @@ const METHOD_META = {
       '    }',
       '}'
     ],
-    proofs: [
-      { tag: 'PIGEON', cls: 't-k', html: `At most ${H.k('K − 1 = 1')} element can appear strictly more than ⌊${H.arr('N')} / ${H.k('2')}⌋ times (&gt; 50%), because 2 × (⌊${H.arr('N')}/2⌋ + 1) &gt; ${H.arr('N')}.` },
-      { tag: 'CANCEL', cls: 't-cancel', html: `Every decrement ${H.s1('n1')}−− pairs and annihilates <b>2 distinct elements</b> (${H.s1('c1')} and ${H.arr('x')}). At most ⌊${H.arr('N')}/2⌋ pairs can cancel, so a true majority always survives with ${H.s1('n1')} ≥ 1.` },
-      { tag: 'VERIFY', cls: 't-win', html: `On LeetCode 169 (majority guaranteed), Pass 2 can be skipped and you return ${H.s1('c1')} directly. On general arrays like <code>[1, 2, 3]</code>, Pass 2 is mandatory to reject false positives.` },
-      { tag: 'CONST', cls: 't-rule', html: `Uses only 2 CPU registers (${H.s1('c1')}, ${H.s1('n1')}) — zero <code>HashMap</code> hashing, zero <code>Integer</code> boxing, pure sequential L1-cache streaming.` }
+    codeSkip: [
+      'class Solution {',
+      '    // ONLY valid if a > N / 2 majority is GUARANTEED!',
+      '    public int majorityGuaranteedK2(int[] nums) {',
+      '        int c1 = 0, n1 = 0;',
+      '        // Single Pass: 2-way pair cancellation',
+      '        for (int x : nums) {',
+      '            if (n1 > 0 && x == c1) n1++;',
+      '            else if (n1 == 0) { c1 = x; n1 = 1; }',
+      '            else n1--; // cancel pair (c1, x)',
+      '        }',
+      '        // Skips Pass 2 -> FAILS on e.g. [1, 2, 3]!',
+      '        return c1;',
+      '    }',
+      '}'
+    ],
+    proofs: (skip) => [
+      { tag: 'PIGEON', cls: 't-k', html: `At most ${H.k('K')} − 1 = ${H.k('1')} element can exceed ⌊${H.arr('N')} / 2⌋ (&gt; 50%), because 2 × (⌊${H.arr('N')} / 2⌋ + 1) &gt; ${H.arr('N')}.` },
+      { tag: 'PASS 2?', cls: skip ? 't-s1' : 't-win', html: skip
+        ? `<b>Pass 2 Skipped:</b> Safe <b>ONLY</b> when a majority is guaranteed. If no majority exists (e.g. [${H.arr('1')}, ${H.arr('2')}, ${H.arr('3')}]), ${H.s1('c1')} = 3 survives and returns a ${H.cancelT('False Positive')}!`
+        : `<b>Why Pass 2?</b> When majority is NOT guaranteed, [${H.arr('1')}, ${H.arr('2')}, ${H.arr('3')}] leaves ${H.s1('c1')} = 3 with ${H.s1('n1')} = 1. ${H.ruleT('Pass 2')} verifies true ${H.win('f1')} &gt; ⌊${H.arr('N')} / 2⌋.` },
+      { tag: 'CANCEL', cls: 't-cancel', html: `Every decrement ${H.s1('n1')}−− pairs 2 distinct elements (${H.s1('c1')}, ${H.arr('x')}). At most ⌊${H.arr('N')} / 2⌋ pairs cancel, so any true ${H.winT('Winner')} ends with ${H.s1('n1')} ≥ 1.` },
+      { tag: 'CONST', cls: 't-rule', html: `Uses 2 primitive registers (${H.s1('c1')}, ${H.s1('n1')}) — zero hashing, zero boxing, pure L1 sequential streaming.` }
     ]
   },
   k3: {
-    label: 'Java · K = 3 Majority II (> N/3 · LC 229)',
+    label: 'Java · K = 3 Majority (> N / 3)',
     time: 'Θ(N)',
     space: 'O(1)',
-    timeSub: 'Exactly 2 linear passes (Voting + Mandatory Verify)',
+    timeSub: '2 linear passes (Voting + Mandatory Verification)',
     spaceSub: '4 scalar registers (c1, n1, c2, n2) — zero heap',
     code: [
       'class Solution {',
-      '    public List<Integer> majorityElement(int[] nums) {',
-      '        int c1 = 0, n1 = 0; // slot 1',
-      '        int c2 = 0, n2 = 0; // slot 2 (K - 1 = 2)',
-      '        // Pass 1: 3-way cancellation (Match -> Empty -> Cancel)',
+      '    public List<Integer> majorityK3(int[] nums) {',
+      '        int c1 = 0, n1 = 0, c2 = 0, n2 = 0;',
+      '        // Pass 1: 3-way cancel (Match -> Empty -> Cancel)',
       '        for (int x : nums) {',
       '            if (n1 > 0 && x == c1)      n1++;',
       '            else if (n2 > 0 && x == c2) n2++;',
-      '            else if (n1 == 0)           { c1 = x; n1 = 1; }',
-      '            else if (n2 == 0)           { c2 = x; n2 = 1; }',
-      '            else                        { n1--; n2--; }',
+      '            else if (n1 == 0)     { c1 = x; n1 = 1; }',
+      '            else if (n2 == 0)     { c2 = x; n2 = 1; }',
+      '            else                  { n1--; n2--; }',
       '        }',
-      '        // Pass 2: MANDATORY verification (guard active n > 0)',
+      '        // Pass 2: ALWAYS mandatory for K >= 3',
       '        int f1 = 0, f2 = 0;',
       '        for (int x : nums) {',
       '            if (n1 > 0 && x == c1)      f1++;',
@@ -1814,22 +1914,22 @@ const METHOD_META = {
       '    }',
       '}'
     ],
-    proofs: [
-      { tag: 'PIGEON', cls: 't-k', html: `At most ${H.k('K − 1 = 2')} elements can occur &gt; ⌊${H.arr('N')} / ${H.k('3')}⌋ times (&gt; 33.3%), because 3 × (⌊${H.arr('N')}/3⌋ + 1) &gt; ${H.arr('N')}.` },
-      { tag: 'ORDER', cls: 't-rule', html: `<b>Critical Rule:</b> Always test BOTH active matches (${H.s1('c1')} and ${H.s2('c2')}) BEFORE checking empty slots (${H.s1('n1')} == 0 or ${H.s2('n2')} == 0)! Reversing this creates duplicate candidates in both slots.` },
-      { tag: 'CANCEL', cls: 't-cancel', html: `When all 2 slots are full and ${H.arr('x')} matches neither, (${H.s1('c1')}, ${H.s2('c2')}, ${H.arr('x')}) are <b>3 mutually distinct elements</b>. Decrementing both consumes a 3-tuple (≤ ⌊${H.arr('N')}/3⌋ times total).` },
-      { tag: 'GUARD', cls: 't-win', html: `Checking ${H.s1('n1')} &gt; 0 and ${H.s2('n2')} &gt; 0 avoids sentinel hacks (<code>Integer.MIN_VALUE</code> fails if array contains it) and prevents counting vacant slots in Pass 2.` }
+    proofs: () => [
+      { tag: 'PASS 2!', cls: 't-cancel', html: `<b>Pass 2 is ALWAYS required for ${H.k('K')} ≥ 3!</b> Even if 1 winner exists (e.g. [7, 7, 7, 7, 7, 7, 9, 9]), slot 2 holds ${H.s2('c2')} = 9 with ${H.s2('n2')} = 2 yet 2 ≤ ⌊8 / 3⌋ — skipping Pass 2 fails!` },
+      { tag: 'ORDER', cls: 't-rule', html: `<b>${H.ruleT('Match First')}:</b> Always check active ${H.s1('c1')} and ${H.s2('c2')} BEFORE checking empty ${H.s1('n1')} == 0 or ${H.s2('n2')} == 0, preventing duplicate slots.` },
+      { tag: 'CANCEL', cls: 't-cancel', html: `When both slots are full and ${H.arr('x')} differs from both, (${H.s1('c1')}, ${H.s2('c2')}, ${H.arr('x')}) form 3 distinct values. At most ⌊${H.arr('N')} / 3⌋ triples can cancel.` },
+      { tag: 'GUARD', cls: 't-win', html: `Guarding with ${H.s1('n1')} &gt; 0 and ${H.s2('n2')} &gt; 0 avoids sentinel hacks so 0 or negative numbers work seamlessly.` }
     ]
   },
   k4: {
-    label: 'Java · K = 4 Quarter Majority (> N/4 · 25%)',
+    label: 'Java · K = 4 Quarter Majority (> N / 4)',
     time: 'Θ(N)',
     space: 'O(1)',
     timeSub: '2 linear passes · 3 register-resident slot pairs',
     spaceSub: '6 scalar registers (c1..c3, n1..n3) — zero heap',
     code: [
       'class Solution {',
-      '    public List<Integer> majorityElementK4(int[] nums) {',
+      '    public List<Integer> majorityK4(int[] nums) {',
       '        int c1=0, n1=0, c2=0, n2=0, c3=0, n3=0;',
       '        // Pass 1: 4-way cancel (Match -> Empty -> Cancel)',
       '        for (int x : nums) {',
@@ -1841,7 +1941,7 @@ const METHOD_META = {
       '            else if (n3 == 0)     { c3 = x; n3 = 1; }',
       '            else                  { n1--; n2--; n3--; }',
       '        }',
-      '        // Pass 2: MANDATORY verify (> N/4, > 25%)',
+      '        // Pass 2: ALWAYS mandatory (> N / 4)',
       '        int f1 = 0, f2 = 0, f3 = 0;',
       '        for (int x : nums) {',
       '            if (n1 > 0 && x == c1)      f1++;',
@@ -1857,22 +1957,22 @@ const METHOD_META = {
       '    }',
       '}'
     ],
-    proofs: [
-      { tag: 'PIGEON', cls: 't-k', html: `Strictly &gt; 25% means ${H.win('freq')} &gt; ⌊${H.arr('N')} / ${H.k('4')}⌋. Since 4 × (⌊${H.arr('N')}/4⌋ + 1) &gt; ${H.arr('N')}, at most ${H.k('K − 1 = 3')} winners can exist.` },
-      { tag: 'CANCEL', cls: 't-cancel', html: `Each 4-way cancellation removes (${H.s1('c1')}, ${H.s2('c2')}, ${H.s3('c3')}, ${H.arr('x')}) — <b>4 distinct elements</b>. At most ⌊${H.arr('N')}/4⌋ cancellations can occur, guaranteeing every &gt; 25% element survives.` },
-      { tag: 'STRICT', cls: 't-s3', html: `Note the strict <code>&gt;</code> rule: in <code>[1, 2, 3, 4]</code> each element is <b>exactly</b> 25% (= ⌊4/4⌋ = 1), so 0 winners pass strict <code>&gt; 1</code>. Inclusive <code>≥ 25%</code> can have 4 winners and needs 4 slots.` },
-      { tag: 'CONST', cls: 't-rule', html: `Unrolling 3 scalar pairs (${H.s1('c1')}, ${H.s2('c2')}, ${H.s3('c3')}) avoids array bounds checks and heap allocation, staying 100% inside CPU registers.` }
+    proofs: () => [
+      { tag: 'PIGEON', cls: 't-k', html: `Strictly &gt; 25% means ${H.win('freq')} &gt; ⌊${H.arr('N')} / 4⌋. At most ${H.k('K')} − 1 = ${H.k('3')} elements can exceed 25% simultaneously.` },
+      { tag: 'PASS 2!', cls: 't-cancel', html: `Even with 1 dominant winner, the remaining 2 slots can hold ${H.cancelT('False Positives')} — ${H.ruleT('Pass 2')} verification is strictly required.` },
+      { tag: 'STRICT', cls: 't-s3', html: `Exact 25% ties (e.g. [1, 2, 3, 4, 1, 2, 3, 4]) fail strict &gt; ⌊8 / 4⌋. Inclusive ≥ 25% allows 4 winners and needs 4 slots.` },
+      { tag: 'CONST', cls: 't-rule', html: `6 primitive scalar registers (${H.s1('c1')}, ${H.s2('c2')}, ${H.s3('c3')} + counts) execute with zero heap allocation.` }
     ]
   },
   kgen: {
-    label: 'Java · General K (Misra-Gries · > N/K)',
+    label: 'Java · General K (Misra-Gries · > N / K)',
     time: 'O(N · K)',
     space: 'O(K)',
     timeSub: '2 passes scanning K − 1 primitive slots per element',
     spaceSub: 'Primitive int[K − 1] arrays (zero HashMap boxing)',
     code: [
       'class Solution {',
-      '    public List<Integer> majorityElementK(int[] nums, int k) {',
+      '    public List<Integer> majorityK(int[] nums, int k) {',
       '        int slots = k - 1;',
       '        int[] cand = new int[slots]; // zero-init',
       '        int[] cnt  = new int[slots]; // active if > 0',
@@ -1880,18 +1980,18 @@ const METHOD_META = {
       '        for (int x : nums) {',
       '            int match = -1, empty = -1;',
       '            for (int j = 0; j < slots; j++) {',
-      '                if (cnt[j] > 0 && cand[j] == x) { match=j; break; }',
-      '                if (cnt[j] == 0 && empty == -1) empty = j;',
+      '                if (cnt[j]>0 && cand[j]==x) { match=j; break; }',
+      '                if (cnt[j]==0 && empty==-1) empty = j;',
       '            }',
       '            if (match != -1)      cnt[match]++;',
       '            else if (empty != -1) { cand[empty]=x; cnt[empty]=1; }',
       '            else for (int j = 0; j < slots; j++) cnt[j]--;',
       '        }',
-      '        // Pass 2: MANDATORY verify against N / K',
+      '        // Pass 2: ALWAYS mandatory verify against N / K',
       '        int[] freq = new int[slots];',
       '        for (int x : nums) {',
       '            for (int j = 0; j < slots; j++) {',
-      '                if (cnt[j] > 0 && cand[j] == x) { freq[j]++; break; }',
+      '                if (cnt[j]>0 && cand[j]==x) { freq[j]++; break; }',
       '            }',
       '        }',
       '        List<Integer> ans = new ArrayList<>(slots);',
@@ -1903,32 +2003,102 @@ const METHOD_META = {
       '    }',
       '}'
     ],
-    proofs: [
-      { tag: 'THEOREM', cls: 't-k', html: `Misra-Gries (1982) generalizes Boyer-Moore to ANY ${H.k('K ≥ 2')}: allocate ${H.k('slots = K − 1')} counters to find all heavy hitters with ${H.win('freq')} &gt; ⌊${H.arr('N')} / ${H.k('K')}⌋.` },
-      { tag: '1-SCAN', cls: 't-rule', html: `Tracking both ${H.s4('match')} and ${H.s4('empty')} in ONE loop guarantees <b>Match-Before-Empty</b>: even if slot 0 is empty, the loop continues checking slots 1..${H.k('K−2')} for an existing match!` },
-      { tag: 'PROOF', cls: 't-cancel', html: `Every full decrement removes ${H.k('K')} distinct elements simultaneously, so total cancellations ≤ ⌊${H.arr('N')}/${H.k('K')}⌋. Every true winner retains count ≥ 1 after Pass 1.` },
-      { tag: 'CONST', cls: 't-s4', html: `For small ${H.k('K')} (e.g. 2..16), primitive <code>int[K−1]</code> arrays live in one 64-byte L1 cache line and beat <code>HashMap&lt;Integer,Integer&gt;</code> by 5–10× due to zero boxing and zero hash misses.` }
+    proofs: () => [
+      { tag: 'THEOREM', cls: 't-k', html: `Misra-Gries generalizes Boyer-Moore to ANY ${H.k('K')} ≥ 2: ${H.k('slots')} = ${H.k('K')} − 1 counters capture every element with ${H.win('freq')} &gt; ⌊${H.arr('N')} / ${H.k('K')}⌋.` },
+      { tag: '1-SCAN', cls: 't-rule', html: `Tracking ${H.s4('match')} and ${H.s4('empty')} in ONE scan guarantees ${H.ruleT('Match First')} even when an earlier slot is vacant.` },
+      { tag: 'PASS 2!', cls: 't-cancel', html: `Any surviving slot can hold a ${H.cancelT('False Positive')} — ${H.ruleT('Pass 2')} tallies exact ${H.win('freq')}[${H.s4('j')}] and keeps only counts &gt; ${H.k('threshold')}.` },
+      { tag: 'CONST', cls: 't-s4', html: `Primitive arrays fit inside a single 64-byte L1 cache line for ${H.k('K')} ≤ 17, beating HashMap by 5–10×.` }
     ]
   }
 };
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   3. CURATED PRESETS & STATE
+   3. K-SPECIFIC SCENARIOS (TAILORED EXCLUSIVELY TO THE CHOSEN K!)
    ═══════════════════════════════════════════════════════════════════════════ */
-const PRESETS = [
-  { name: 'LC 169 Classic (> 50%)', mode: 'k2', k: 2, arr: [2, 2, 1, 1, 1, 2, 2], note: 'Winner: 2 (4/7 > 3)' },
-  { name: 'LC 229 Dual Winners (> 33%)', mode: 'k3', k: 3, arr: [1, 2, 3, 1, 2, 1, 2], note: 'Winners: 1, 2 (3/7 > 2)' },
-  { name: 'Quarter Majority (> 25%)', mode: 'k4', k: 4, arr: [4, 1, 4, 2, 4, 3, 2, 2, 1, 1, 5], note: 'All 3 slots win: 4, 2, 1 (3/11 > 2)' },
-  { name: 'False-Positive Trap (No Winner)', mode: 'k3', k: 3, arr: [1, 2, 3, 4, 5], note: 'Pass 1 leaves [4, 5] · Pass 2 rejects both!' },
-  { name: 'Duplicate-Slot Order Trap', mode: 'k3', k: 3, arr: [2, 1, 1, 3, 1, 4, 5, 6], note: 'Proves why MATCH must run before EMPTY!' },
-  { name: 'Exact Boundary Tie (= N/K)', mode: 'k4', k: 4, arr: [7, 8, 9, 5, 7, 8, 9, 5], note: 'Each = 2 = ⌊8/4⌋ (strict > 2 yields [])' },
-  { name: 'Late Surge Comeback (K = 2)', mode: 'k2', k: 2, arr: [1, 2, 3, 4, 5, 5, 5, 5, 5, 5], note: '5 cancels earlier noise and wins (6/10 > 5)' },
-  { name: 'General K = 5 Heavy Hitters (> 20%)', mode: 'kgen', k: 5, arr: [9, 4, 9, 7, 4, 9, 2, 7, 4, 8, 7, 9], note: 'Winners: 9 (4), 4 (3), 7 (3) all > ⌊12/5⌋=2' }
-];
+function scenariosForK(k) {
+  if (k === 2) {
+    return [
+      { title: 'Clear Majority (> 50%)', tag: '1 Winner', arr: [7, 7, 3, 7, 4, 7, 2], why: '7 appears 4 of 7 times (57.1%), outlasting every pair cancellation.' },
+      { title: 'Late Comeback Surge', tag: 'Comeback', arr: [1, 2, 3, 4, 5, 5, 5, 5, 5], why: 'Early noise cancels into pairs; 5 arrives late and conquers 5 of 9.' },
+      { title: 'No Majority — Pass-2 Counterexample', tag: 'Skip Fails!', arr: [1, 2, 3, 4, 5], why: '5 survives Pass 1 with count 1 — proves skipping Pass 2 fails when majority is not guaranteed!' },
+      { title: 'Exact 50% Split Tie (= N / 2)', tag: 'Strict >', arr: [4, 9, 4, 9, 4, 9], why: 'Both 4 and 9 appear exactly 50% (3 = ⌊6 / 2⌋), failing strict > 3.' },
+      { title: 'Tightest 1-Vote Margin', tag: 'Boundary', arr: [8, 1, 8, 2, 8, 3, 8], why: '8 battles three distinct rivals and wins by exactly 1 surviving vote.' },
+      { title: 'Zero & Negative Majority', tag: 'No Sentinel', arr: [0, -5, 0, 0, -5], why: '0 is the true majority — proves guarding with n1 > 0 beats 0-sentinel bugs.' }
+    ];
+  }
+  if (k === 3) {
+    return [
+      { title: 'Two Simultaneous Winners (Max K − 1)', tag: '2 Winners', arr: [1, 2, 3, 1, 2, 1, 2], why: 'Both 1 and 2 reach 3 of 7 (42.9% > 2) after one 3-way cancellation.' },
+      { title: 'One Winner + Strong False-Positive Shadow', tag: 'Pass 2 Vital!', arr: [7, 7, 7, 7, 7, 7, 9, 9], why: '7 wins (6/8), while 9 ends Pass 1 with n2 = 2 yet STILL fails > ⌊8 / 3⌋ = 2!' },
+      { title: 'Match-Before-Empty Priority Trap', tag: 'Order Rule', arr: [2, 1, 1, 3, 1, 4, 5, 6], why: 'Slot 1 drops to 0 while Slot 2 holds 1; next 1 proves Match MUST run before Empty.' },
+      { title: 'Both Slots False Positives', tag: '0 Winners', arr: [1, 2, 3, 4, 5], why: 'Triple (1, 2, 3) cancels; both 4 and 5 survive Pass 1 and are caught in Pass 2.' },
+      { title: 'Exact 33.3% Three-Way Tie', tag: 'Strict >', arr: [5, 6, 7, 5, 6, 7], why: 'All three appear exactly 2 times (= ⌊6 / 3⌋); strict > rejects all three.' },
+      { title: 'Single Dominant Winner (Vacant Slot 2)', tag: '1 Winner', arr: [4, 4, 4, 4, 2, 3], why: '4 takes 4 of 6 (66.7%), leaving Slot 2 empty so Pass 2 safely skips it.' }
+    ];
+  }
+  if (k === 4) {
+    return [
+      { title: 'Three Simultaneous Winners (Max K − 1)', tag: '3 Winners', arr: [4, 1, 4, 2, 4, 3, 2, 2, 1, 1, 5], why: '4, 2, and 1 each hit 3 of 11 (27.3% > 2) — all 3 slots win together!' },
+      { title: 'One Winner + Two False-Positive Shadows', tag: 'Pass 2 Vital!', arr: [8, 8, 8, 8, 2, 3, 4, 5, 6], why: '8 wins (4/9 > 2), while two outsiders survive Pass 1 and are rejected in Pass 2.' },
+      { title: 'Exact 25% Four-Way Tie', tag: 'Strict >', arr: [1, 2, 3, 4, 1, 2, 3, 4], why: 'Every value appears exact 25% (2 = ⌊8 / 4⌋); strict > yields [].' },
+      { title: 'All Three Slots False Positives', tag: '0 Winners', arr: [1, 2, 3, 4, 5, 6, 7], why: '4-tuple (1, 2, 3, 4) annihilates; [5, 6, 7] survive Pass 1 and all fail Pass 2.' },
+      { title: 'Two Quarter-Majority Winners', tag: '2 Winners', arr: [6, 9, 6, 1, 9, 6, 2, 9, 3, 6], why: '6 (4/10) and 9 (3/10) both exceed ⌊10 / 4⌋ = 2; slot 3 catches a non-winner.' },
+      { title: 'Late Surge After 4-Way Wipeout', tag: 'Comeback', arr: [1, 2, 3, 4, 9, 9, 9, 9], why: 'First 4 distinct values completely cancel out; 9 then dominates 4 of 8.' }
+    ];
+  }
+  // Dynamically synthesized, mathematically exact scenarios for ANY K >= 5!
+  const S = k - 1;
+  // 1) Max K-1 winners (N = 2K - 1 => threshold = 1, need >= 2 each, plus 1 rival = 2*(K-1)+1 = 2K-1)
+  const sMax = [];
+  for (let w = 1; w <= S; w++) sMax.push(w);
+  sMax.push(k); // triggers 1 full K-way cancel? Put winners twice interleaved!
+  const maxArr = [];
+  for (let w = 1; w <= S; w++) maxArr.push(w);
+  maxArr.push(99);
+  for (let w = 1; w <= S; w++) maxArr.push(w);
+  // N = 2K - 1, thr = floor((2K-1)/K) = 1 -> all 1..S appear 2 > 1 times!
 
+  // 2) Single Winner + (K-2) False-Positive Shadows (N = 2K + 1, thr = 2 -> winner appears 4, shadows appear 1..2)
+  const shadowArr = [7, 7, 7, 7];
+  for (let v = 1; v <= Math.min(S - 1, 6); v++) shadowArr.push(v);
+  shadowArr.push(8, 9);
+  // Ensure length makes threshold clear
+  const shThr = Math.floor(shadowArr.length / k);
+
+  // 3) Exact 100/K % Full K-Way Tie (each of 1..K appears twice => N = 2K, thr = 2, all equal thr!)
+  const tieArr = [];
+  for (let r = 0; r < 2; r++) for (let v = 1; v <= k; v++) tieArr.push(v);
+
+  // 4) Zero Winners — All K-1 Slots False Positives (1 .. 2K - 1)
+  const fpArr = [];
+  for (let v = 1; v <= 2 * k - 1; v++) fpArr.push(v);
+
+  // 5) Two Heavy Hitters (> 100/K %)
+  const twoArr = [3, 8, 1, 3, 2, 8, 4, 3, 8];
+  for (let v = 5; twoArr.length < Math.min(2 * k + 1, 18); v++) twoArr.push(v);
+  if (twoArr.filter(x => x === 3).length <= Math.floor(twoArr.length / k)) { twoArr.push(3, 8); }
+
+  // 6) Late Surge After Full K-Tuple Wipeout
+  const surgeArr = [];
+  for (let v = 1; v <= k; v++) surgeArr.push(v);
+  for (let r = 0; r < 4; r++) surgeArr.push(9);
+
+  return [
+    { title: `All ${S} Slots Win (Max K − 1 Winners)`, tag: `${S} Winners`, arr: maxArr.slice(0, 32), why: `Every value 1 .. ${S} appears 2 times (> ⌊${maxArr.length} / ${k}⌋ = 1) — saturates all ${S} slots!` },
+    { title: `1 Dominant Winner + False-Positive Shadows`, tag: 'Pass 2 Vital!', arr: shadowArr, why: `7 exceeds ⌊${shadowArr.length} / ${k}⌋ = ${shThr}, while extra slots hold outsiders caught in Pass 2.` },
+    { title: `Exact ${pctStr(k)} Full ${k}-Way Tie`, tag: 'Strict >', arr: tieArr.slice(0, 32), why: `All ${k} values appear exact ${pctStr(k)} (2 = ⌊${tieArr.length} / ${k}⌋) — strict > yields [].` },
+    { title: `All ${S} Slots False Positives`, tag: '0 Winners', arr: fpArr.slice(0, 32), why: `First ${k} distinct items cancel in 1 group; remaining ${S} survive Pass 1 and fail Pass 2.` },
+    { title: `Two Heavy Hitters (> ${pctStr(k)})`, tag: '2 Winners', arr: twoArr.slice(0, 32), why: `Values 3 and 8 surpass ⌊${twoArr.length} / ${k}⌋ = ${Math.floor(twoArr.length / k)} amidst distinct rivals.` },
+    { title: `Late Surge After ${k}-Way Wipeout`, tag: 'Comeback', arr: surgeArr.slice(0, 32), why: `First ${k} distinct items annihilate to 0; 9 then claims 4 straight votes.` }
+  ];
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   4. APPLICATION STATE
+   ═══════════════════════════════════════════════════════════════════════════ */
 const state = {
-  mode: 'k3',
-  genK: 5,
+  k: 3,
+  skipPass2K2: false,
   nums: [1, 2, 3, 1, 2, 1, 2],
   steps: [],
   idx: 0,
@@ -1937,15 +2107,9 @@ const state = {
   timer: null,
   activeTab: 'step',
   railOpen: true,
-  modalK: 3
+  modalK: 3,
+  randWinMode: 'auto'
 };
-
-function activeK() {
-  if (state.mode === 'k2') return 2;
-  if (state.mode === 'k3') return 3;
-  if (state.mode === 'k4') return 4;
-  return state.genK;
-}
 
 function trueFreqMap(arr) {
   const m = new Map();
@@ -1965,14 +2129,16 @@ function trueWinners(arr, k) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   4. GRANULAR MICRO-STEP TRACE GENERATOR (UNIFIED FOR K=2, K=3, K=4, GEN K)
+   5. MICRO-STEP TRACE GENERATOR (ANY K >= 2, WITH K=2 SKIP-PASS-2 OPTION)
    ═══════════════════════════════════════════════════════════════════════════ */
-function buildSteps(nums, mode, k) {
+function buildSteps(nums, k, skipPass2K2) {
+  const impl = implModeFor(k);
+  const skipP2 = (k === 2 && skipPass2K2);
   const N = nums.length;
   const S = k - 1;
   const thr = Math.floor(N / k);
-  const meta = METHOD_META[mode];
-  const hits = new Array(meta.code.length + 1).fill(0);
+  const codeLines = impl === 'k2' ? (skipP2 ? METHOD_META.k2.codeSkip : METHOD_META.k2.codeVerify) : METHOD_META[impl].code;
+  const hits = new Array(codeLines.length + 1).fill(0);
   const steps = [];
 
   const cand = new Array(S).fill(0);
@@ -1980,85 +2146,79 @@ function buildSteps(nums, mode, k) {
   const freq = new Array(S).fill(0);
   const scannedFreq = new Map();
   const tuples = [];
+  const cancelTagByIdx = new Map(); // array index -> cancel group # (for visual linking!)
   let comps = 0, updates = 0;
 
   const lineFor = (kind, slotIdx) => {
-    if (mode === 'k2') {
-      return {
-        init: 3, p1Loop: 5, match: 7, claim: 9, cancel: 12,
-        p2Init: 18, p2Loop: 19, p2Hit: 20, p2Miss: 20, verify: 22, done: 23
-      }[kind];
+    if (impl === 'k2' && skipP2) {
+      return { init: 4, p1Loop: 6, match: 7, claim: 8, cancel: 9, done: 12 }[kind];
     }
-    if (mode === 'k3') {
-      if (kind === 'match') return slotIdx === 0 ? 7 : 8;
-      if (kind === 'claim') return slotIdx === 0 ? 9 : 10;
-      if (kind === 'p2Hit') return slotIdx === 0 ? 16 : 17;
-      if (kind === 'verify') return slotIdx === 0 ? 21 : 22;
-      return {
-        init: 4, p1Loop: 6, cancel: 11, p2Init: 14, p2Loop: 15, p2Miss: 17, done: 23
-      }[kind];
+    if (impl === 'k2') {
+      return { init: 3, p1Loop: 5, match: 6, claim: 7, cancel: 8, p2Init: 13, p2Loop: 14, p2Hit: 15, p2Miss: 15, verify: 17, done: 18 }[kind];
     }
-    if (mode === 'k4') {
+    if (impl === 'k3') {
+      if (kind === 'match') return slotIdx === 0 ? 6 : 7;
+      if (kind === 'claim') return slotIdx === 0 ? 8 : 9;
+      if (kind === 'p2Hit') return slotIdx === 0 ? 15 : 16;
+      if (kind === 'verify') return slotIdx === 0 ? 20 : 21;
+      return { init: 3, p1Loop: 5, cancel: 10, p2Init: 13, p2Loop: 14, p2Miss: 16, done: 22 }[kind];
+    }
+    if (impl === 'k4') {
       if (kind === 'match') return 6 + slotIdx;
       if (kind === 'claim') return 9 + slotIdx;
       if (kind === 'p2Hit') return 17 + slotIdx;
       if (kind === 'verify') return 23 + slotIdx;
-      return {
-        init: 3, p1Loop: 5, cancel: 12, p2Init: 15, p2Loop: 16, p2Miss: 19, done: 26
-      }[kind];
+      return { init: 3, p1Loop: 5, cancel: 12, p2Init: 15, p2Loop: 16, p2Miss: 19, done: 26 }[kind];
     }
-    // kgen
-    return {
-      init: 5, p1Loop: 7, match: 13, claim: 14, cancel: 15,
-      p2Init: 18, p2Loop: 19, p2Hit: 21, p2Miss: 21, verify: 27, done: 29
-    }[kind];
+    return { init: 5, p1Loop: 7, match: 13, claim: 14, cancel: 15, p2Init: 18, p2Loop: 19, p2Hit: 21, p2Miss: 21, verify: 27, done: 29 }[kind];
   };
 
   const snap = (cfg) => {
     if (cfg.line) hits[cfg.line]++;
     steps.push({
-      mode, k, S, N, thr,
+      impl, skipP2, k, S, N, thr,
       cand: cand.slice(),
       cnt: cnt.slice(),
       freq: freq.slice(),
       scannedFreq: new Map(scannedFreq),
       tuples: tuples.map(t => t.slice()),
+      cancelTags: new Map(cancelTagByIdx),
       comps, updates,
       hits: hits.slice(),
       ...cfg
     });
   };
 
-  // STEP 0: INITIALIZE
-  if (mode === 'k2') { hits[2]++; }
-  else if (mode === 'k3') { hits[2]++; hits[3]++; }
-  else if (mode === 'k4') { hits[2]++; }
-  else { hits[2]++; hits[3]++; hits[4]++; }
+  // STEP 0: INIT
+  if (impl === 'kgen') { hits[2]++; hits[3]++; hits[4]++; }
+  else { hits[2]++; }
 
   snap({
     phase: 'p1',
-    pill: `INIT · K = ${k} (> ${pctStr(k)})`,
+    pill: `INIT · K = ${k}`,
     pillCls: 'p-k',
     line: lineFor('init'),
-    title: `Initialize ${S} Candidate Slot${S > 1 ? 's' : ''} for > ⌊N / ${k}⌋`,
-    phaseTag: `N = ${N} · threshold > ${thr}`,
+    title: `Prepare ${S} Candidate Throne${S > 1 ? 's' : ''} for Strict > ${pctStr(k)}`,
+    phaseTag: `N = ${N} · Threshold > ${thr}`,
     curIdx: -1,
     action: 'init',
     activeSlot: -1,
     gate: { r1: 'idle', r2: 'idle', r3: 'idle' },
     verified: new Array(S).fill(null),
     winners: [],
-    tex: () => `${tc('k', 'S')} = ${tc('k', `${k}`)} - 1 = ${S},\\quad ${tc('k', '\\text{threshold}')} = \\left\\lfloor \\frac{${tc('arr', `${N}`)}}{${tc('k', `${k}`)}} \\right\\rfloor = ${thr}`,
+    intuition: `Imagine ${H.k(S)} throne${S > 1 ? 's' : ''} in an arena. Every time ${H.k(k)} mutually distinct elements collide, 1 copy of each is eliminated. Any true ${H.winT('Winner')} (> ${H.k(thr)} copies) cannot be wiped out!`,
+    intuitionCls: '',
+    tex: () => `${tc('k', '\\text{slots}')} = ${tc('k', String(k))} - 1 = ${tc('s4', String(S))},\\quad ${tc('k', '\\text{threshold}')} = \\left\\lfloor \\frac{${tc('arr', String(N))}}{${tc('k', String(k))}} \\right\\rfloor = ${tc('k', String(thr))}`,
     deltas: [
-      { k: `${H.arr('N')} (length)`, v: `${N}`, chg: true },
-      { k: `${H.k('K')} (divisor)`, v: `${k} (&gt; ${pctStr(k)})`, cls: 't-k', chg: true },
-      { k: `${H.k('slots')} = K − 1`, v: `${S}`, cls: 't-k', chg: true },
-      { k: H.k('threshold'), v: `&gt; ${thr} (≥ ${thr + 1})`, cls: 't-rule', chg: true }
+      { k: H.arr('N'), v: `${H.arr(N)}`, chg: true },
+      { k: H.k('K'), v: `${H.k(k)} (&gt; ${pctStr(k)})`, cls: 't-k', chg: true },
+      { k: H.k('slots'), v: `${H.k(k)} − 1 = ${H.s4(S)}`, cls: 't-k', chg: true },
+      { k: H.kT('Threshold'), v: `&gt; ${H.k(thr)}`, cls: 't-rule', chg: true }
     ],
     points: [
-      { tag: 'PIGEON', cls: 't-k', html: `<b>Pigeonhole Rule:</b> At most ${H.k(`K − 1 = ${S}`)} distinct elements can appear strictly more than ${H.k(thr)} times in ${H.arr('N')} = ${N} items, because ${k} × (${thr} + 1) = ${k * (thr + 1)} &gt; ${N}.` },
-      { tag: 'GAME', cls: 't-cancel', html: `<b>${k}-Way Cancellation Rule:</b> Whenever ${k} mutually distinct values meet (${S} full slot${S > 1 ? 's' : ''} + outsider ${H.arr('x')}), all ${k} cancel out. At most ⌊${N}/${k}⌋ = ${thr} cancellations can happen!` },
-      { tag: 'ORDER', cls: 't-rule', html: `<b>Strict Priority Order:</b> On each ${H.arr('x')}, ALWAYS check <b>(1) Match existing active slot</b> → <b>(2) Claim empty slot</b> → <b>(3) Cancel all ${k}</b>.` }
+      { tag: 'PIGEON', cls: 't-k', html: `<b>Pigeonhole Bound:</b> At most ${H.k('K')} − 1 = ${H.k(S)} ${H.winT('Max Winners')} can appear &gt; ${H.k(thr)} times, because ${H.k(k)} × (${H.k(thr)} + 1) = ${k * (thr + 1)} &gt; ${H.arr(N)}.` },
+      { tag: 'BATTLE', cls: 't-cancel', html: `<b>${H.k(k)}-Way ${H.cancelT('Cancellation')}:</b> Each collision removes ${H.k(k)} distinct items, so total ${H.cancelT('Cancellations')} ≤ ⌊${H.arr(N)} / ${H.k(k)}⌋ = ${H.k(thr)}.` },
+      { tag: 'ORDER', cls: 't-rule', html: `<b>Strict Priority:</b> Always test (1) ${H.ruleT('Match First')} → (2) ${H.ruleT('Claim Empty')} → (3) ${H.cancelT('K-Way Cancel')}.` }
     ]
   });
 
@@ -2076,7 +2236,6 @@ function buildSteps(nums, mode, k) {
     }
 
     if (match !== -1) {
-      const sn = slotName(mode, match);
       const oldCnt = cnt[match];
       cnt[match]++;
       updates++;
@@ -2086,33 +2245,34 @@ function buildSteps(nums, mode, k) {
 
       snap({
         phase: 'p1',
-        pill: `PASS 1 · RULE 1 MATCH (+1)`,
+        pill: `PASS 1 · RULE 1 MATCH`,
         pillCls: sm.pill,
         line: lineFor('match', match),
-        title: `x = ${x} Matches ${sn.c} → Increment ${sn.n}`,
+        title: `x = ${x} Reinforces ${slotPlainName(impl, match, 'c')} (+1 Vote)`,
         phaseTag: `i = ${i} of ${N - 1}`,
         curIdx: i,
         action: 'match',
         activeSlot: match,
-        gate: { r1: 'hit', r2: 'skip', r3: 'skip', r1Txt: `MATCH ${sn.c}` },
+        gate: { r1: 'hit', r2: 'skip', r3: 'skip', r1Txt: `MATCH #${match + 1}` },
         verified: new Array(S).fill(null),
         winners: [],
-        tex: () => `${tc('arr', 'x')} = ${x} = ${tc(sm.tk, sn.c)} \\;(${tc(sm.tk, sn.n)} > 0) \\implies ${tc(sm.tk, sn.n)} : ${oldCnt} \\to ${newCnt}`,
+        intuition: `${H.arr('x')} = ${H.arr(x)} matches throne ${slotVarHtml(impl, match, 'c')} — add 1 soldier brick to its tower (${slotVarHtml(impl, match, 'n')}: ${oldCnt} → ${newCnt}).${hadEmptyEarlier ? ` Checking ${H.ruleT('Match First')} avoided a duplicate slot!` : ''}`,
+        intuitionCls: 'ib-rule',
+        tex: () => `${tc('arr', 'x')} = ${tc('arr', String(x))} = ${slotVarTex(impl, match, 'c')} \\implies ${slotVarTex(impl, match, 'n')} : ${oldCnt} \\to ${tc(sm.tk, String(newCnt))}`,
         deltas: [
           { k: `${H.arr('nums')}[${H.arr(i)}]`, v: `${H.arr(x)}`, chg: true },
-          { k: `Rule Fired`, v: `${H.rule('1 · MATCH')}`, cls: 't-rule', chg: true },
-          { k: H.slot(match, sn.c), v: `${x}`, cls: sm.cls, chg: false },
-          { k: H.slot(match, sn.n), old: `${oldCnt}`, v: `${newCnt}`, cls: sm.cls, chg: true }
+          { k: `Rule Fired`, v: `${H.ruleT('1 · Match')}`, cls: 't-rule', chg: true },
+          { k: slotVarHtml(impl, match, 'c'), v: `${H.slot(match, x)}`, cls: sm.cls, chg: false },
+          { k: slotVarHtml(impl, match, 'n'), old: `${oldCnt}`, v: `${H.slot(match, newCnt)}`, cls: sm.cls, chg: true }
         ],
         points: [
-          { tag: 'MATCH', cls: sm.cls, html: `<b>Rule 1 fires first:</b> Active slot ${H.slot(match, sn.c)} already holds ${x} (${H.slot(match, sn.n)} = ${oldCnt} &gt; 0). Reinforce its vote tower: ${H.slot(match, sn.n)} : ${oldCnt} → ${newCnt}.` },
+          { tag: 'MATCH', cls: sm.cls, html: `${H.ruleT('Rule 1')} fires first: active slot ${slotVarHtml(impl, match, 'c')} already holds ${H.slot(match, x)} (${slotVarHtml(impl, match, 'n')} = ${oldCnt} &gt; 0). Increment ${slotVarHtml(impl, match, 'n')}: ${oldCnt} → ${H.slot(match, newCnt)}.` },
           hadEmptyEarlier
-            ? { tag: 'TRAP!', cls: 't-rule', html: `<b>Duplicate-Slot Trap Avoided!</b> An earlier slot was empty (<code>cnt == 0</code>), but checking <b>MATCH before EMPTY</b> prevented putting a duplicate ${x} into two slots!` }
-            : { tag: 'WHY', cls: 't-arr', html: `A matching vote builds surplus against future ${k}-way cancellations without touching any other candidate slot.` }
+            ? { tag: 'TRAP!', cls: 't-rule', html: `<b>Duplicate-Slot Bug Prevented!</b> An earlier slot was empty, but checking ${H.ruleT('Match First')} before ${H.ruleT('Claim Empty')} kept ${H.slot(match, x)} in ONE slot.` }
+            : { tag: 'INTUITION', cls: 't-arr', html: `Each extra vote brick acts as armor that can absorb 1 future ${H.k(k)}-way ${H.cancelT('Cancellation')}.` }
         ]
       });
     } else if (empty !== -1) {
-      const sn = slotName(mode, empty);
       const oldCand = cand[empty];
       cand[empty] = x;
       cnt[empty] = 1;
@@ -2121,10 +2281,10 @@ function buildSteps(nums, mode, k) {
 
       snap({
         phase: 'p1',
-        pill: `PASS 1 · RULE 2 CLAIM SLOT`,
+        pill: `PASS 1 · RULE 2 CLAIM`,
         pillCls: 'p-rule',
         line: lineFor('claim', empty),
-        title: `No Match → Claim Vacant Slot ${empty + 1} with ${x}`,
+        title: `No Active Match → ${x} Claims Vacant Throne ${empty + 1}`,
         phaseTag: `i = ${i} of ${N - 1}`,
         curIdx: i,
         action: 'claim',
@@ -2132,120 +2292,171 @@ function buildSteps(nums, mode, k) {
         gate: { r1: 'miss', r2: 'hit', r3: 'skip', r1Txt: 'NO MATCH', r2Txt: `CLAIM #${empty + 1}` },
         verified: new Array(S).fill(null),
         winners: [],
-        tex: () => `${tc(sm.tk, sn.n)} = 0 \\implies ${tc(sm.tk, sn.c)} \\leftarrow ${tc('arr', `${x}`)},\\quad ${tc(sm.tk, sn.n)} : 0 \\to 1`,
+        intuition: `No active throne holds ${H.arr(x)}, and Throne ${empty + 1} is vacant — ${H.arr(x)} steps onto ${slotVarHtml(impl, empty, 'c')} with 1 vote brick.`,
+        intuitionCls: 'ib-rule',
+        tex: () => `${slotVarTex(impl, empty, 'n')} = 0 \\implies ${slotVarTex(impl, empty, 'c')} \\leftarrow ${tc('arr', String(x))},\\quad ${slotVarTex(impl, empty, 'n')} : 0 \\to 1`,
         deltas: [
           { k: `${H.arr('nums')}[${H.arr(i)}]`, v: `${H.arr(x)}`, chg: true },
-          { k: `Rule Fired`, v: `${H.rule('2 · EMPTY')}`, cls: 't-rule', chg: true },
-          { k: H.slot(empty, sn.c), old: oldCand === 0 ? 'vacant' : `${oldCand}`, v: `${x}`, cls: sm.cls, chg: true },
-          { k: H.slot(empty, sn.n), old: '0', v: '1', cls: sm.cls, chg: true }
+          { k: `Rule Fired`, v: `${H.ruleT('2 · Claim Empty')}`, cls: 't-rule', chg: true },
+          { k: slotVarHtml(impl, empty, 'c'), old: oldCand === 0 ? 'empty' : `${oldCand}`, v: `${H.slot(empty, x)}`, cls: sm.cls, chg: true },
+          { k: slotVarHtml(impl, empty, 'n'), old: '0', v: `${H.slot(empty, 1)}`, cls: sm.cls, chg: true }
         ],
         points: [
-          { tag: 'CHECK 1', cls: 't-arr', html: `Checked all active slots first: none hold ${H.arr(x)}, so ${H.arr(x)} is guaranteed <b>distinct</b> from every currently active candidate.` },
-          { tag: 'CLAIM', cls: sm.cls, html: `<b>Rule 2 fires:</b> Slot ${empty + 1} is vacant (${H.slot(empty, sn.n)} == 0). Assign ${H.slot(empty, sn.c)} = ${x} and ${H.slot(empty, sn.n)} = 1.` },
-          { tag: 'INVARIANT', cls: 't-k', html: `All active slots remain <b>pairwise distinct</b>, preserving the ${k}-distinct cancellation invariant.` }
+          { tag: 'CHECK 1', cls: 't-arr', html: `Scanned all active thrones first: none equal ${H.arr(x)}, guaranteeing ${H.arr(x)} is distinct from all other active candidates.` },
+          { tag: 'CLAIM', cls: sm.cls, html: `${H.ruleT('Rule 2')} fires: ${slotVarHtml(impl, empty, 'n')} == 0. Set ${slotVarHtml(impl, empty, 'c')} = ${H.slot(empty, x)} and ${slotVarHtml(impl, empty, 'n')} = 1.` }
         ]
       });
     } else {
       const tuple = cand.slice().concat([x]);
       tuples.push(tuple);
+      const cNo = tuples.length;
+      cancelTagByIdx.set(i, cNo);
       const oldCnts = cnt.slice();
       for (let j = 0; j < S; j++) { cnt[j]--; updates++; }
       const newCnts = cnt.slice();
-      const cancelCount = tuples.length;
       const freed = newCnts.filter(v => v === 0).length;
 
       snap({
         phase: 'p1',
-        pill: `PASS 1 · RULE 3 ${k}-WAY CANCEL`,
+        pill: `PASS 1 · RULE 3 CANCEL`,
         pillCls: 'p-cancel',
         line: lineFor('cancel'),
-        title: `${k}-Way Cancellation #${cancelCount}: (${tuple.join(', ')})`,
-        phaseTag: `i = ${i} · ${cancelCount} / ${thr} max cancels`,
+        title: `${k}-Way Collision #${cNo}: (${tuple.join(', ')}) Annihilate`,
+        phaseTag: `i = ${i} · ${cNo} / ${thr} max`,
         curIdx: i,
         action: 'cancel',
         activeSlot: -1,
-        latestTuple: tuple,
         gate: { r1: 'miss', r2: 'miss', r3: 'cancel', r1Txt: 'NO MATCH', r2Txt: 'ALL FULL', r3Txt: `CANCEL ${k}` },
         verified: new Array(S).fill(null),
         winners: [],
-        tex: () => `\\text{Cancel } (${tuple.map((v, idx) => idx < S ? tc(slotMeta(idx).tk, `${v}`) : tc('arr', `${v}`)).join(',\\; ')}) \\implies \\forall j,\\; ${tc('cancel', 'cnt_j \\leftarrow cnt_j - 1')}`,
+        intuition: `${H.k(k)} mutually distinct rivals collided! Every throne loses 1 vote brick AND incoming ${H.arr('x')} = ${H.cancel(x)} is consumed — ${H.cancelT('Cancellation')} #${H.cancel(cNo)} of at most ${H.k(thr)}.`,
+        intuitionCls: 'ib-cancel',
+        tex: () => `\\text{Cancel } (${tuple.map((v, idx) => idx < S ? tc(slotMeta(idx).tk, String(v)) : tc('arr', String(v))).join(',\\; ')}) \\implies \\forall j,\\; \\text{cnt}[j] \\leftarrow \\text{cnt}[j] - 1`,
         deltas: [
           { k: `${H.arr('nums')}[${H.arr(i)}]`, v: `${H.cancel(x)} (consumed)`, cls: 't-cancel', chg: true },
-          { k: `Rule Fired`, v: `${H.cancel(`3 · ${k}-CANCEL`)}`, cls: 't-cancel', chg: true },
-          { k: `Cancel Groups`, old: `${cancelCount - 1}`, v: `${cancelCount} / ${thr}`, cls: 't-cancel', chg: true },
-          { k: `Slots Freed`, v: freed > 0 ? `${freed} now vacant` : `0 (all > 0)`, cls: freed > 0 ? 't-s1' : '', chg: freed > 0 }
+          { k: `Rule Fired`, v: `${H.cancelT(`3 · ${k}-Way Cancel`)}`, cls: 't-cancel', chg: true },
+          { k: H.cancelT('Cancellations'), old: `${cNo - 1}`, v: `${H.cancel(cNo)} / ${H.k(thr)}`, cls: 't-cancel', chg: true },
+          { k: `Thrones Freed`, v: freed > 0 ? `${freed} now empty` : `0`, cls: freed > 0 ? 't-s1' : '', chg: freed > 0 }
         ],
         points: [
-          { tag: 'CANCEL', cls: 't-cancel', html: `<b>Rule 3 fires:</b> All ${S} slot${S > 1 ? 's' : ''} are full and none equal ${H.arr(x)}. Together, (${tuple.join(', ')}) form <b>${k} mutually distinct values</b> — annihilate 1 copy of each!` },
-          { tag: 'CHANGE', cls: 't-cancel', html: `Decrement every slot: ${oldCnts.map((oc, j) => `${H.slot(j, slotName(mode, j).n)}: ${oc} → ${newCnts[j]}`).join(' · ')}, and discard ${H.arr(x)}.` },
-          { tag: 'PROOF', cls: 't-k', html: `Total cancellations so far = ${H.cancel(cancelCount)} ≤ ⌊${N}/${k}⌋ = ${H.k(thr)}. Any element with &gt; ${thr} copies loses at most 1 copy per group, so it <b>must survive</b>!` }
+          { tag: 'COLLIDE', cls: 't-cancel', html: `${H.cancelT('Rule 3')} fires: all ${H.k(S)} throne${S > 1 ? 's are' : ' is'} full and distinct from ${H.arr(x)}. Annihilate 1 copy of each of the ${H.k(k)} distinct values!` },
+          { tag: 'CHANGE', cls: 't-cancel', html: `Decrement every throne: ${oldCnts.map((oc, j) => `${slotVarHtml(impl, j, 'n')}: ${oc} → ${newCnts[j]}`).join(', ')}; discard ${H.arr(x)}.` },
+          { tag: 'PROOF', cls: 't-k', html: `Total ${H.cancelT('Cancellations')} = ${H.cancel(cNo)} ≤ ⌊${H.arr(N)} / ${H.k(k)}⌋ = ${H.k(thr)}. Any element with &gt; ${H.k(thr)} copies loses at most 1 copy per group, so it MUST survive!` }
         ]
       });
     }
   }
 
-  // PASS 1 COMPLETE -> TRANSITION TO PASS 2 VERIFICATION
-  const survivors = [];
-  for (let j = 0; j < S; j++) {
-    if (cnt[j] > 0) survivors.push({ j, val: cand[j], cnt: cnt[j] });
-  }
-
-  if (mode === 'k2' && survivors.length === 0) {
-    hits[16]++;
+  // K = 2 SKIP-PASS-2 MODE (INTERACTIVE PROOF OF WHEN SKIPPING WORKS VS FAILS!)
+  if (skipP2) {
+    const tMap = trueFreqMap(nums);
+    const actualF = tMap.get(cand[0]) || 0;
+    const isActuallyValid = cnt[0] > 0 && actualF > thr;
+    const trueWins = trueWinners(nums, 2).map(w => w.val);
     snap({
       phase: 'done',
-      pill: `EARLY EXIT · NO SURVIVOR`,
+      pill: isActuallyValid ? `DONE · PASS 2 SKIPPED (VALID)` : `WRONG ANSWER · PASS 2 WAS NEEDED!`,
+      pillCls: isActuallyValid ? 'p-win' : 'p-cancel',
+      line: lineFor('done'),
+      title: isActuallyValid
+        ? `Returned c1 = ${cand[0]} Without Pass 2 (True Majority!)`
+        : `Skipping Pass 2 Failed! Returned ${cand[0]} (Only ${actualF} ≤ ${thr})`,
+      phaseTag: isActuallyValid ? 'Guaranteed assumption held' : 'Counterexample triggered!',
+      curIdx: -1,
+      action: 'done',
+      activeSlot: 0,
+      skipFailed: !isActuallyValid,
+      gate: { r1: 'idle', r2: 'idle', r3: 'idle' },
+      verified: [isActuallyValid],
+      winners: [cand[0]],
+      intuition: isActuallyValid
+        ? `Because ${H.win(cand[0])} truly appeared ${H.win(actualF)} &gt; ${H.k(thr)} times, skipping ${H.ruleT('Pass 2')} returned the exact ${H.winT('Winner')} in 1 single pass!`
+        : `<b>Proof Why Pass 2 Exists:</b> No element exceeded ${H.k(thr)}, so skipping ${H.ruleT('Pass 2')} blindly returned ${H.cancel(cand[0])} (true count ${H.cancel(actualF)} ≤ ${H.k(thr)}) instead of [${trueWins.join(', ')}]!`,
+      intuitionCls: isActuallyValid ? 'ib-win' : 'ib-cancel',
+      tex: () => isActuallyValid
+        ? `${tc('s1', 'c_1')} = ${tc('win', String(cand[0]))},\\quad \\text{true } ${tc('win', 'f_1')} = ${tc('win', String(actualF))} > ${tc('k', String(thr))} \\;(\\checkmark)`
+        : `\\text{returned } ${tc('cancel', String(cand[0]))} \\text{ but true } ${tc('cancel', 'f_1')} = ${tc('cancel', String(actualF))} \\le ${tc('k', String(thr))} \\;(\\times)`,
+      deltas: [
+        { k: `Returned`, v: isActuallyValid ? H.win(cand[0]) : H.cancel(cand[0]), cls: isActuallyValid ? 't-win' : 't-cancel', chg: true },
+        { k: `True Count`, v: `${actualF} / ${N}`, cls: isActuallyValid ? 't-win' : 't-cancel', chg: true },
+        { k: H.kT('Threshold'), v: `&gt; ${H.k(thr)}`, cls: 't-k', chg: false },
+        { k: `Skip Safe?`, v: isActuallyValid ? H.win('YES') : H.cancel('NO — FAILED'), cls: isActuallyValid ? 't-win' : 't-cancel', chg: true }
+      ],
+      points: isActuallyValid ? [
+        { tag: 'SAFE', cls: 't-win', html: `When a &gt; 50% majority is <b>guaranteed</b> to exist for ${H.k('K')} = 2, ${H.ruleT('Pass 2')} is completely unnecessary — ${H.s1('c1')} = ${H.win(cand[0])} MUST be the winner.` },
+        { tag: 'TRY TRAP', cls: 't-s1', html: `Try the <b>No Majority — Pass-2 Counterexample</b> scenario ([1, 2, 3, 4, 5]) with Skip Pass 2 ON to see the exact failure!` }
+      ] : [
+        { tag: 'FAILURE', cls: 't-cancel', html: `Skipping ${H.ruleT('Pass 2')} blindly returned ${H.cancel(cand[0])}, yet its real count is ${H.cancel(actualF)} ≤ ${H.k(thr)}! Toggle <b>Verify Pass 2</b> ON to fix this.` },
+        { tag: 'RULE', cls: 't-rule', html: `You can skip ${H.ruleT('Pass 2')} <b>ONLY</b> when ${H.k('K')} = 2 AND the input guarantees a majority exists. Otherwise ${H.ruleT('Pass 2')} is mandatory.` }
+      ]
+    });
+    return steps;
+  }
+
+  // PASS 1 COMPLETE -> TRANSITION TO PASS 2 VERIFICATION
+  const survivors = [];
+  for (let j = 0; j < S; j++) if (cnt[j] > 0) survivors.push({ j, val: cand[j], cnt: cnt[j] });
+
+  if (impl === 'k2' && survivors.length === 0) {
+    hits[11]++;
+    snap({
+      phase: 'done',
+      pill: `EARLY EXIT · ZERO SURVIVOR`,
       pillCls: 'p-cancel',
-      line: 17,
-      title: `Pass 1 Left n1 = 0 → Guaranteed 0 Winners`,
-      phaseTag: `Pass 2 skipped safely`,
+      line: 12,
+      title: `Pass 1 Ended with n1 = 0 → Guaranteed 0 Winners`,
+      phaseTag: `All pairs cancelled cleanly`,
       curIdx: -1,
       action: 'done',
       activeSlot: -1,
       gate: { r1: 'idle', r2: 'idle', r3: 'idle' },
       verified: [false],
       winners: [],
-      tex: () => `${tc('s1', 'n_1')} = 0 \\implies \\text{Every element cancelled in pairs} \\implies ${tc('win', '\\text{ans}')} = [\\,]`,
+      intuition: `Every element paired off cleanly into ${H.cancel(tuples.length)} ${H.cancelT('Cancellations')}, leaving ${H.s1('n1')} = 0 — no value can strictly exceed ${H.k(thr)}.`,
+      intuitionCls: 'ib-cancel',
+      tex: () => `${tc('s1', 'n_1')} = 0 \\implies ${tc('win', '\\text{ans}')} = [\\,]`,
       deltas: [
-        { k: H.s1('n1'), v: '0 (vacant)', cls: 't-cancel', chg: false },
-        { k: `Cancel Pairs`, v: `${tuples.length} / ${thr}`, cls: 't-cancel', chg: false },
-        { k: H.win('ans'), v: '[] (empty)', cls: 't-cancel', chg: true },
-        { k: `Pass 2`, v: 'Skipped (0 slots)', cls: 't-rule', chg: true }
+        { k: H.s1('n1'), v: '0 (empty)', cls: 't-cancel', chg: false },
+        { k: H.cancelT('Cancellations'), v: `${H.cancel(tuples.length)} / ${H.k(thr)}`, cls: 't-cancel', chg: false },
+        { k: H.win('ans'), v: '[]', cls: 't-cancel', chg: true },
+        { k: H.ruleT('Pass 2'), v: 'Early exit', cls: 't-rule', chg: true }
       ],
       points: [
-        { tag: 'RULE', cls: 't-cancel', html: `Because ${H.s1('n1')} == 0 after Pass 1, every element in ${H.arr('nums')} paired off into ${tuples.length} cancellations — NO element can exceed ⌊${N}/2⌋ = ${thr}.` },
-        { tag: 'GUARD', cls: 't-rule', html: `Returning early on <code>if (n1 == 0)</code> prevents accidentally verifying stale sentinel value ${H.s1('c1')} = ${cand[0]}.` }
+        { tag: 'PROOF', cls: 't-cancel', html: `Since ${H.s1('n1')} == 0 after ${H.ruleT('Pass 1')}, no element survived pair elimination, so 0 elements exceed ⌊${H.arr(N)} / 2⌋ = ${H.k(thr)}.` },
+        { tag: 'GUARD', cls: 't-rule', html: `Early return on ${H.s1('n1')} == 0 avoids counting stale value ${H.s1('c1')} = ${cand[0]}.` }
       ]
     });
     return steps;
   }
 
   // PASS 2 INIT
-  if (mode === 'k2') { hits[16]++; hits[17]++; }
+  if (impl === 'k2') { hits[11]++; hits[12]++; }
   snap({
     phase: 'p2',
-    pill: `PASS 2 · MANDATORY VERIFY`,
+    pill: `PASS 2 · VERIFY SURVIVORS`,
     pillCls: 'p-k',
     line: lineFor('p2Init'),
-    title: `Pass 1 Complete → Verify ${survivors.length} Active Survivor${survivors.length === 1 ? '' : 's'}`,
-    phaseTag: `Must strictly exceed > ${thr}`,
+    title: `Pass 1 Done → Verify ${survivors.length} Surviving Candidate${survivors.length === 1 ? '' : 's'}`,
+    phaseTag: `Check true freq > ${thr}`,
     curIdx: -1,
     action: 'p2-init',
     activeSlot: -1,
     gate: { r1: 'idle', r2: 'idle', r3: 'idle' },
     verified: new Array(S).fill(null),
     winners: [],
-    tex: () => `\\text{Survivors: } \\{${survivors.length ? survivors.map(s => tc(slotMeta(s.j).tk, `${s.val}`)).join(',\\; ') : '\\varnothing'}\\} \\xrightarrow{\\text{Pass 2}} \\text{check } ${tc('win', '\\text{freq}')} > ${tc('k', `${thr}`)}`,
+    intuition: `${H.ruleT('Pass 1')} guarantees every true ${H.winT('Winner')} is among [${survivors.map(s => H.slot(s.j, s.val)).join(', ')}], but survivors can still be ${H.cancelT('False Positives')}! ${H.ruleT('Pass 2')} counts their exact ${H.winT('Live Frequency')}.`,
+    intuitionCls: '',
+    tex: () => `\\text{Verify } \\{${survivors.length ? survivors.map(s => tc(slotMeta(s.j).tk, String(s.val))).join(',\\; ') : '\\varnothing'}\\} \\text{ against } ${tc('win', '\\text{freq}')} > ${tc('k', String(thr))}`,
     deltas: [
-      { k: `Active Slots`, v: `${survivors.length} / ${S}`, cls: 't-k', chg: true },
-      { k: `Cancels Used`, v: `${tuples.length} ≤ ${thr}`, cls: 't-cancel', chg: false },
-      { k: H.k('threshold'), v: `&gt; ${thr} (&gt; ${pctStr(k)})`, cls: 't-k', chg: false },
-      { k: `Why Pass 2?`, v: `Catch false positives`, cls: 't-rule', chg: true }
+      { k: `Active Survivors`, v: `${survivors.length} / ${H.k(S)}`, cls: 't-k', chg: true },
+      { k: H.cancelT('Cancellations'), v: `${H.cancel(tuples.length)} ≤ ${H.k(thr)}`, cls: 't-cancel', chg: false },
+      { k: H.kT('Threshold'), v: `&gt; ${H.k(thr)}`, cls: 't-k', chg: false },
+      { k: `Pass-2 Role`, v: `Catch false pos`, cls: 't-rule', chg: true }
     ],
     points: [
-      { tag: 'NECESSARY', cls: 't-win', html: `<b>Pass 1 Guarantee:</b> Every true &gt; ${thr} majority element is <b>100% guaranteed</b> to be among the active survivors (${survivors.length ? survivors.map(s => H.slot(s.j, s.val)).join(', ') : 'none'}).` },
-      { tag: 'TRAP!', cls: 't-cancel', html: `<b>Not Sufficient!</b> Surviving Pass 1 does NOT prove an element exceeds ${H.k(thr)} — late arrivals can survive with ${H.s1('cnt')} = 1 even when their true frequency is ≤ ${thr}.` },
-      { tag: 'HYGIENE', cls: 't-rule', html: `Only tally slots with <code>cnt &gt; 0</code>! Vacant slots (<code>cnt == 0</code>) hold stale values and are ignored during Pass 2.` }
+      { tag: 'NECESSARY', cls: 't-win', html: `<b>Pass-1 Guarantee:</b> Every element with true count &gt; ${H.k(thr)} MUST be sitting on an active throne right now.` },
+      { tag: 'WHY P2?', cls: 't-cancel', html: `<b>Not Sufficient:</b> Even with ${H.s1('cnt')} &gt; 0 (even ${H.s2('cnt')} = 2!), a late arrival or uncancelled outsider can have true count ≤ ${H.k(thr)}. ${H.ruleT('Pass 2')} filters out every ${H.cancelT('False Positive')}.` },
+      { tag: 'GUARD', cls: 't-rule', html: `Only verify thrones with ${H.s4('cnt')} &gt; 0; ignore vacant slots.` }
     ]
   });
 
@@ -2264,15 +2475,14 @@ function buildSteps(nums, mode, k) {
         freq[hitSlot]++;
         updates++;
         const newF = freq[hitSlot];
-        const sn = slotName(mode, hitSlot);
         const sm = slotMeta(hitSlot);
         const passed = newF > thr;
         snap({
           phase: 'p2',
-          pill: passed ? `PASS 2 · THRESHOLD CROSSED!` : `PASS 2 · TALLY ${sn.f} (+1)`,
+          pill: passed ? `PASS 2 · THRESHOLD CROSSED` : `PASS 2 · TALLY +1`,
           pillCls: passed ? 'p-win' : sm.pill,
           line: lineFor('p2Hit', hitSlot),
-          title: `Verify i = ${i}: x = ${x} Matches ${sn.c} → ${sn.f} = ${newF}`,
+          title: `Verify i = ${i}: x = ${x} Matches ${slotPlainName(impl, hitSlot, 'c')} → ${newF}`,
           phaseTag: `Pass 2 · ${i + 1} / ${N}`,
           curIdx: i,
           action: 'p2-hit',
@@ -2280,27 +2490,31 @@ function buildSteps(nums, mode, k) {
           gate: { r1: 'idle', r2: 'idle', r3: 'idle' },
           verified: new Array(S).fill(null),
           winners: [],
-          tex: () => `${tc('arr', 'x')} = ${x} = ${tc(sm.tk, sn.c)} \\implies ${tc('win', sn.f)} : ${oldF} \\to ${newF} \\;${passed ? `> ${tc('k', `${thr}`)}` : `\\le ${tc('k', `${thr}`)}`}`,
+          intuition: passed
+            ? `${H.slot(hitSlot, x)} just hit ${H.win(newF)} &gt; ${H.k(thr)} (${((newF / N) * 100).toFixed(1)}% &gt; ${pctStr(k)}) — confirmed ${H.winT('Winner')}!`
+            : `${H.arr('nums')}[${H.arr(i)}] = ${H.arr(x)} tallies ${slotVarHtml(impl, hitSlot, 'f')}: ${oldF} → ${newF} (needs ≥ ${thr + 1} to exceed ${H.k(thr)}).`,
+          intuitionCls: passed ? 'ib-win' : '',
+          tex: () => `${tc('arr', 'x')} = ${tc('arr', String(x))} = ${slotVarTex(impl, hitSlot, 'c')} \\implies ${slotVarTex(impl, hitSlot, 'f')} : ${oldF} \\to ${tc(passed ? 'win' : sm.tk, String(newF))}`,
           deltas: [
             { k: `${H.arr('nums')}[${H.arr(i)}]`, v: `${H.arr(x)}`, chg: true },
-            { k: H.slot(hitSlot, sn.c), v: `${x} (active)`, cls: sm.cls, chg: false },
-            { k: H.win(sn.f), old: `${oldF}`, v: `${newF}`, cls: passed ? 't-win' : sm.cls, chg: true },
-            { k: `${H.win(sn.f)} &gt; ${H.k(thr)}?`, v: passed ? H.win('YES ✓') : `need ${thr + 1 - newF} more`, cls: passed ? 't-win' : '', chg: passed }
+            { k: slotVarHtml(impl, hitSlot, 'c'), v: `${H.slot(hitSlot, x)}`, cls: sm.cls, chg: false },
+            { k: slotVarHtml(impl, hitSlot, 'f'), old: `${oldF}`, v: `${passed ? H.win(newF) : H.slot(hitSlot, newF)}`, cls: passed ? 't-win' : sm.cls, chg: true },
+            { k: `Exceeds ${H.k(thr)}?`, v: passed ? H.win('TRUE') : `${thr + 1 - newF} more`, cls: passed ? 't-win' : '', chg: passed }
           ],
           points: [
-            { tag: 'TALLY', cls: sm.cls, html: `${H.arr('nums')}[${i}] = ${x} matches active survivor ${H.slot(hitSlot, sn.c)}. True frequency ${H.win(sn.f)} increments ${oldF} → ${newF}.` },
+            { tag: 'TALLY', cls: sm.cls, html: `${H.arr('x')} = ${H.arr(x)} matches active survivor ${slotVarHtml(impl, hitSlot, 'c')}. Exact count ${slotVarHtml(impl, hitSlot, 'f')} updates ${oldF} → ${newF}.` },
             { tag: 'STATUS', cls: passed ? 't-win' : 't-k', html: passed
-              ? `<b>Threshold crossed!</b> ${H.win(sn.f)} = ${newF} &gt; ${H.k(thr)} (${((newF / N) * 100).toFixed(1)}% &gt; ${pctStr(k)}). ${x} is a confirmed majority winner!`
-              : `Currently ${newF} / ${N} (${((newF / N) * 100).toFixed(1)}%). Needs ≥ ${thr + 1} total occurrences to strictly exceed ⌊${N}/${k}⌋ = ${H.k(thr)}.` }
+              ? `<b>${H.kT('Strict Threshold')} crossed!</b> ${H.win(newF)} &gt; ${H.k(thr)} — ${H.slot(hitSlot, x)} is guaranteed to be included in ${H.win('ans')}.`
+              : `Currently ${newF} of ${N} (${((newF / N) * 100).toFixed(1)}%). Needs at least ${thr + 1} total appearances.` }
           ]
         });
       } else {
         snap({
           phase: 'p2',
-          pill: `PASS 2 · SKIP (NON-SURVIVOR)`,
+          pill: `PASS 2 · SKIP`,
           pillCls: '',
           line: lineFor('p2Miss'),
-          title: `Verify i = ${i}: x = ${x} Is Not an Active Survivor`,
+          title: `Verify i = ${i}: x = ${x} Not Among Survivors`,
           phaseTag: `Pass 2 · ${i + 1} / ${N}`,
           curIdx: i,
           action: 'p2-miss',
@@ -2308,31 +2522,32 @@ function buildSteps(nums, mode, k) {
           gate: { r1: 'idle', r2: 'idle', r3: 'idle' },
           verified: new Array(S).fill(null),
           winners: [],
-          tex: () => `${tc('arr', 'x')} = ${x} \\notin \\{${survivors.map(s => tc(slotMeta(s.j).tk, `${s.val}`)).join(',\\; ')}\\} \\implies \\text{no tally update}`,
+          intuition: `${H.arr('x')} = ${H.arr(x)} did not survive ${H.ruleT('Pass 1')}, so the Pigeonhole proof already guarantees its count is ≤ ${H.k(thr)}.`,
+          intuitionCls: '',
+          tex: () => `${tc('arr', 'x')} = ${tc('arr', String(x))} \\notin \\{${survivors.map(s => tc(slotMeta(s.j).tk, String(s.val))).join(',\\; ')}\\}`,
           deltas: [
             { k: `${H.arr('nums')}[${H.arr(i)}]`, v: `${H.arr(x)}`, chg: true },
             { k: `Match?`, v: `None`, chg: false },
-            { k: H.k('threshold'), v: `&gt; ${thr}`, chg: false },
+            { k: H.kT('Threshold'), v: `&gt; ${H.k(thr)}`, chg: false },
             { k: `Progress`, v: `${i + 1} / ${N}`, chg: false }
           ],
           points: [
-            { tag: 'SKIP', cls: 't-arr', html: `${H.arr('x')} = ${x} does not match any active Pass-1 survivor (${survivors.map(s => H.slot(s.j, s.val)).join(', ')}). All tallies remain unchanged.` },
-            { tag: 'SAFE', cls: 't-k', html: `By the Pass-1 Survivor Theorem, any value absent from the active slots is already mathematically guaranteed to have true frequency ≤ ${H.k(thr)}.` }
+            { tag: 'SKIP', cls: 't-arr', html: `${H.arr('x')} = ${H.arr(x)} is not on any active throne; tallies stay unchanged.` },
+            { tag: 'SAFE', cls: 't-k', html: `Any element absent after ${H.ruleT('Pass 1')} cannot exceed ⌊${H.arr(N)} / ${H.k(k)}⌋ = ${H.k(thr)}.` }
           ]
         });
       }
     }
   }
 
-  // FINAL SLOT-BY-SLOT VERIFICATION VERDICTS
+  // FINAL SLOT VERDICTS
   const verified = new Array(S).fill(null);
   const winners = [];
-  if (mode === 'k3') { hits[19]++; hits[20]++; }
-  if (mode === 'k4') { hits[21]++; hits[22]++; }
-  if (mode === 'kgen') { hits[24]++; hits[25]++; }
+  if (impl === 'k3') { hits[18]++; hits[19]++; }
+  if (impl === 'k4') { hits[21]++; hits[22]++; }
+  if (impl === 'kgen') { hits[24]++; hits[25]++; }
 
   for (let j = 0; j < S; j++) {
-    const sn = slotName(mode, j);
     const sm = slotMeta(j);
     const active = cnt[j] > 0;
     const f = active ? freq[j] : 0;
@@ -2343,71 +2558,81 @@ function buildSteps(nums, mode, k) {
 
     snap({
       phase: 'p2',
-      pill: !active ? `CHECK SLOT ${j + 1} · VACANT` : (ok ? `VERIFIED WINNER · ${cand[j]}` : `FALSE POSITIVE · REJECTED`),
+      pill: !active ? `SLOT ${j + 1} · VACANT` : (ok ? `VERIFIED WINNER` : `FALSE POSITIVE CAUGHT`),
       pillCls: ok ? 'p-win' : 'p-cancel',
       line: lineFor('verify', j),
       title: !active
-        ? `Slot ${j + 1} Is Vacant (${sn.n} = 0) → Ignored`
+        ? `Throne ${j + 1} Is Vacant (${slotPlainName(impl, j, 'n')} = 0) → Ignored`
         : (ok
-          ? `Slot ${j + 1}: ${cand[j]} Appears ${f} > ${thr} Times → WINNER!`
-          : `Slot ${j + 1}: ${cand[j]} Appears ${f} ≤ ${thr} Times → REJECTED`),
-      phaseTag: `Final Check ${j + 1} / ${S}`,
+          ? `Throne ${j + 1}: ${cand[j]} Appears ${f} > ${thr} → Verified Winner`
+          : `Throne ${j + 1}: ${cand[j]} Appears ${f} ≤ ${thr} → False Positive`),
+      phaseTag: `Check ${j + 1} / ${S}`,
       curIdx: -1,
       action: ok ? 'verify-win' : 'verify-reject',
       activeSlot: j,
       gate: { r1: 'idle', r2: 'idle', r3: 'idle' },
       verified: verified.slice(),
       winners: winners.slice(),
+      intuition: !active
+        ? `Throne ${j + 1} ended ${H.ruleT('Pass 1')} empty (${slotVarHtml(impl, j, 'n')} = 0), so it is cleanly ignored.`
+        : (ok
+          ? `${H.win(cand[j])} achieved ${H.win(f)} of ${N} (${((f / N) * 100).toFixed(1)}%) &gt; ${H.k(thr)} — appended to ${H.win('ans')}!`
+          : `<b>${H.cancelT('False Positive')} caught by ${H.ruleT('Pass 2')}!</b> ${H.slot(j, cand[j])} survived ${H.ruleT('Pass 1')} with ${slotVarHtml(impl, j, 'n')} = ${cnt[j]}, yet only occurred ${H.cancel(f)} ≤ ${H.k(thr)} times!`),
+      intuitionCls: ok ? 'ib-win' : 'ib-cancel',
       tex: () => !active
-        ? `${tc(sm.tk, sn.n)} = 0 \\implies \\text{skip stale slot } ${j + 1}`
-        : `${tc('win', sn.f)}(${tc(sm.tk, `${cand[j]}`)}) = ${f} \\;${ok ? '>' : '\\le'}\\; ${tc('k', `${thr}`)} \\implies ${ok ? tc('win', '\\text{ADD TO ANS}') : tc('cancel', '\\text{FALSE POSITIVE}')}`,
+        ? `${slotVarTex(impl, j, 'n')} = 0 \\implies \\text{skip vacant throne}`
+        : `${slotVarTex(impl, j, 'f')} = ${tc(ok ? 'win' : 'cancel', String(f))} \\;${ok ? '>' : '\\le'}\\; ${tc('k', String(thr))} \\implies ${ok ? tc('win', '\\text{WINNER}') : tc('cancel', '\\text{REJECT}')}`,
       deltas: [
-        { k: H.slot(j, sn.c), v: active ? `${cand[j]}` : 'vacant', cls: sm.cls, chg: false },
-        { k: H.win(sn.f), v: active ? `${f} / ${N} (${((f / N) * 100).toFixed(1)}%)` : '—', cls: ok ? 't-win' : 't-cancel', chg: true },
-        { k: `> ${H.k(thr)}?`, v: ok ? H.win('TRUE ✓') : H.cancel('FALSE ✕'), cls: ok ? 't-win' : 't-cancel', chg: true },
-        { k: H.win('ans'), v: `[${winners.join(', ')}]`, cls: ok ? 't-win' : '', chg: ok }
+        { k: slotVarHtml(impl, j, 'c'), v: active ? `${H.slot(j, cand[j])}` : 'vacant', cls: sm.cls, chg: false },
+        { k: slotVarHtml(impl, j, 'f'), v: active ? `${ok ? H.win(f) : H.cancel(f)} / ${N}` : '—', cls: ok ? 't-win' : 't-cancel', chg: true },
+        { k: `Exceeds ${H.k(thr)}?`, v: ok ? H.win('TRUE') : H.cancel('FALSE'), cls: ok ? 't-win' : 't-cancel', chg: true },
+        { k: H.win('ans'), v: `[${winners.map(v => H.win(v)).join(', ')}]`, cls: ok ? 't-win' : '', chg: ok }
       ],
       points: !active ? [
-        { tag: 'GUARD', cls: 't-rule', html: `Because ${H.slot(j, sn.n)} == 0, slot ${j + 1} holds no active candidate and is safely skipped.` }
+        { tag: 'GUARD', cls: 't-rule', html: `Checking ${slotVarHtml(impl, j, 'n')} &gt; 0 prevents stale values in empty slots from entering ${H.win('ans')}.` }
       ] : ok ? [
-        { tag: 'VERDICT', cls: 't-win', html: `${H.slot(j, cand[j])} occurs <b>${f} times</b> out of ${N} (${((f / N) * 100).toFixed(1)}%), strictly exceeding ${H.k(`⌊${N}/${k}⌋ = ${thr}`)} (${pctStr(k)}). Append to ${H.win('ans')}!` }
+        { tag: 'VERDICT', cls: 't-win', html: `${H.slot(j, cand[j])} occurs ${H.win(f)} times (${((f / N) * 100).toFixed(1)}%), strictly exceeding ${H.kT('Threshold')} ⌊${H.arr(N)} / ${H.k(k)}⌋ = ${H.k(thr)}.` }
       ] : [
-        { tag: 'REJECT', cls: 't-cancel', html: `<b>False Positive Caught!</b> ${H.slot(j, cand[j])} survived Pass 1 with ${H.slot(j, sn.n)} = ${cnt[j]}, yet its true count is only ${f} ≤ ${H.k(thr)} (${((f / N) * 100).toFixed(1)}%).` },
+        { tag: 'REJECT', cls: 't-cancel', html: `${H.slot(j, cand[j])} survived ${H.ruleT('Pass 1')} (${slotVarHtml(impl, j, 'n')} = ${cnt[j]}), yet its true count ${H.cancel(f)} ≤ ${H.k(thr)} — proving why ${H.ruleT('Pass 2')} is essential.` },
         exactTie
-          ? { tag: 'STRICT >', cls: 't-k', html: `<b>Exact ${pctStr(k)} Boundary Tie!</b> ${f} = ${N}/${k} fails strict <code>&gt;</code>. For inclusive <code>≥ ${pctStr(k)}</code>, up to ${k} winners could tie, requiring ${k} slots instead of ${S}.` }
-          : { tag: 'WHY', cls: 't-rule', html: `This proves why Pass 2 is mandatory whenever a majority element is not guaranteed (and ALWAYS for ${H.k('K ≥ 3')}).` }
+          ? { tag: 'STRICT >', cls: 't-k', html: `<b>Exact ${pctStr(k)} Tie:</b> ${f} = ${N} / ${k} fails strict &gt;. Inclusive ≥ ${pctStr(k)} allows up to ${H.k(k)} winners and needs ${H.k(k)} slots.` }
+          : { tag: 'PROOF', cls: 't-rule', html: `Surviving ${H.ruleT('Pass 1')} is necessary for every true ${H.winT('Winner')}, never sufficient by itself.` }
       ]
     });
   }
 
-  // FINAL SUMMARY STEP
+  // FINAL DONE STEP
   snap({
     phase: 'done',
-    pill: `DONE · ${winners.length} WINNER${winners.length === 1 ? '' : 'S'} FOUND`,
+    pill: `DONE · ${winners.length} WINNER${winners.length === 1 ? '' : 'S'}`,
     pillCls: winners.length ? 'p-win' : 'p-k',
     line: lineFor('done'),
     title: winners.length
       ? `Verified Majority Set (> ${pctStr(k)}): [${winners.join(', ')}]`
       : `No Element Strictly Exceeds ⌊${N} / ${k}⌋ = ${thr}`,
-    phaseTag: `Complete · ${tuples.length} cancellations`,
+    phaseTag: `${tuples.length} cancellations used`,
     curIdx: -1,
     action: 'done',
     activeSlot: -1,
     gate: { r1: 'idle', r2: 'idle', r3: 'idle' },
     verified: verified.slice(),
     winners: winners.slice(),
-    tex: () => `${tc('win', '\\text{ans}')} = [${winners.map(v => tc('win', `${v}`)).join(',\\; ')}],\\quad \\text{cancels} = ${tc('cancel', `${tuples.length}`)} \\le ${tc('k', `${thr}`)}`,
+    intuition: winners.length
+      ? `Completed in 2 linear passes using ${H.k(S)} slot${S > 1 ? 's' : ''} and ${H.cancel(tuples.length)} ≤ ${H.k(thr)} ${H.cancelT('Cancellations')}. Verified ${H.win('ans')} = [${winners.map(v => H.win(v)).join(', ')}].`
+      : `Completed in 2 linear passes: 0 elements strictly exceeded ${H.kT('Threshold')} ${H.k(thr)} (&gt; ${pctStr(k)}). Returned ${H.win('ans')} = [].`,
+    intuitionCls: winners.length ? 'ib-win' : '',
+    tex: () => `${tc('win', '\\text{ans}')} = [${winners.map(v => tc('win', String(v))).join(',\\; ')}],\\quad ${tc('cancel', '\\text{cancels}')} = ${tc('cancel', String(tuples.length))} \\le ${tc('k', String(thr))}`,
     deltas: [
-      { k: H.win('ans'), v: `[${winners.join(', ')}]`, cls: 't-win', chg: true },
-      { k: `Max Possible`, v: `≤ ${S} (${H.k('K − 1')})`, cls: 't-k', chg: false },
-      { k: `Cancellations`, v: `${tuples.length} ≤ ${thr}`, cls: 't-cancel', chg: false },
+      { k: H.win('ans'), v: `[${winners.map(v => H.win(v)).join(', ')}]`, cls: 't-win', chg: true },
+      { k: H.winT('Max Winners'), v: `≤ ${H.k(S)}`, cls: 't-k', chg: false },
+      { k: H.cancelT('Cancellations'), v: `${H.cancel(tuples.length)} ≤ ${H.k(thr)}`, cls: 't-cancel', chg: false },
       { k: `Comparisons`, v: `${comps}`, chg: false }
     ],
     points: [
       { tag: 'RESULT', cls: winners.length ? 't-win' : 't-k', html: winners.length
-        ? `Returned ${H.win(`[${winners.join(', ')}]`)} — every returned value strictly exceeds ${H.k(thr)} occurrences (&gt; ${pctStr(k)}) in ${H.arr('N')} = ${N} elements.`
-        : `Returned ${H.win('[]')} — no element in ${H.arr('nums')} occurred ≥ ${thr + 1} times (&gt; ${pctStr(k)}).` },
-      { tag: 'BOUND', cls: 't-k', html: `Executed in <b>2 sequential passes</b> using only ${H.k(`${S} slot${S > 1 ? 's' : ''}`)} (${mode === 'kgen' ? 'O(K)' : 'O(1)'} space, zero HashMap overhead) and ${H.cancel(tuples.length)} ≤ ${thr} total ${k}-way cancellations.` }
+        ? `Returned [${winners.map(v => H.win(v)).join(', ')}] — every element strictly exceeds ${H.k(thr)} occurrences (&gt; ${pctStr(k)}).`
+        : `Returned [] — no element occurred ≥ ${thr + 1} times (&gt; ${pctStr(k)}).` },
+      { tag: 'EFFICIENCY', cls: 't-rule', html: `Only ${H.k(S)} slot${S > 1 ? 's' : ''} (${impl === 'kgen' ? 'O(K)' : 'O(1)'} space, zero HashMap) and ${H.cancel(tuples.length)} ≤ ${H.k(thr)} total ${H.k(k)}-way ${H.cancelT('Cancellations')}.` }
     ]
   });
 
@@ -2415,36 +2640,31 @@ function buildSteps(nums, mode, k) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   5. RENDERING ENGINE — MAIN STAGE, 1:1 SVG CHART, STUDY RAIL & NOTES
+   6. RENDERING — MAIN STAGE, 1:1 SVG CHART, STUDY RAIL & NOTES
    ═══════════════════════════════════════════════════════════════════════════ */
 const $ = (id) => document.getElementById(id);
 
 function renderStage(st) {
   const wrap = $('stageWrap');
   const { nums } = state;
-  const { k, S, N, thr, cand, cnt, freq, phase, curIdx, action, activeSlot, gate, tuples, verified } = st;
+  const { impl, skipP2, skipFailed, k, S, N, thr, cand, cnt, freq, phase, curIdx, action, activeSlot, gate, tuples, cancelTags, verified } = st;
 
-  const phaseClass = phase === 'p1' ? 'p1' : (phase === 'p2' ? 'p2' : 'done');
-  const phaseLabel = phase === 'p1'
-    ? `PASS 1 · ${k}-WAY VOTING & CANCELLATION`
-    : (phase === 'p2' ? `PASS 2 · MANDATORY VERIFICATION (> ${thr})` : `COMPLETE · VERIFIED RESULT`);
+  const phaseClass = skipFailed ? 'warn' : (phase === 'p1' ? 'p1' : (phase === 'p2' ? 'p2' : 'done'));
+  const phaseLabel = skipFailed
+    ? `SKIP-PASS-2 FAILURE CAUGHT`
+    : (phase === 'p1'
+      ? `PASS 1 · ${k}-WAY VOTING`
+      : (phase === 'p2' ? `PASS 2 · VERIFY` : `DONE · VERIFIED`));
 
-  const kStepperHtml = state.mode === 'kgen' ? `
-    <div class="k-inline" title="Change K for General Misra-Gries">
-      <span class="hl-k">K = ${k}</span>
-      <span style="color:var(--ink-3);font-size:10px">(&gt; ${pctStr(k)})</span>
-      <button class="k-step-btn" id="btnKDec" ${k <= 2 ? 'disabled' : ''}>−</button>
-      <button class="k-step-btn" id="btnKInc" ${k >= 8 ? 'disabled' : ''}>+</button>
-    </div>
+  const k2ToggleHtml = k === 2 ? `
+    <button class="p2-toggle ${skipP2 ? 'skip' : ''}" id="btnSkipP2" title="Toggle Pass 2 Verification for K = 2 to test when skipping works vs fails">
+      <span>${H.ruleT('Pass 2')}: ${skipP2 ? H.s1('SKIPPED (Assumes Majority)') : H.winT('VERIFY ON')}</span>
+    </button>
   ` : '';
 
-  // Map active candidate values to slot index for tape color-coding
   const valToSlot = new Map();
-  for (let j = 0; j < S; j++) {
-    if (cnt[j] > 0) valToSlot.set(cand[j], j);
-  }
+  for (let j = 0; j < S; j++) if (cnt[j] > 0) valToSlot.set(cand[j], j);
 
-  // 1) ARRAY TAPE
   const tapeHtml = nums.map((val, idx) => {
     const isCur = idx === curIdx;
     const isPast = curIdx !== -1 && idx < curIdx;
@@ -2457,14 +2677,14 @@ function renderStage(st) {
       if (action === 'cancel') cls += ' cur-cancel';
       if (action === 'p2-hit' && activeSlot !== -1 && freq[activeSlot] > thr) cls += ' cur-win';
     }
-    const ptr = isCur ? `<span class="el-ptr">${phase === 'p1' ? `i=${idx}` : `v=${idx}`}</span>` : '';
-    return `<div class="${cls}">${ptr}<span class="el-idx">[${idx}]</span><span class="el-val">${val}</span></div>`;
+    const ptr = isCur ? `<span class="el-ptr">${phase === 'p1' ? `i = ${idx}` : `v = ${idx}`}</span>` : '';
+    const xTag = cancelTags.has(idx) ? `<span class="el-xbadge">×${cancelTags.get(idx)}</span>` : '';
+    return `<div class="${cls}">${ptr}<span class="el-idx">[${idx}]</span><span class="el-val">${val}</span>${xTag}</div>`;
   }).join('');
 
-  // 2) CANDIDATE SLOTS
+  // Candidate Thrones with Physical Vote Bricks!
   const slotsHtml = Array.from({ length: S }, (_, j) => {
     const sm = slotMeta(j);
-    const sn = slotName(state.mode, j);
     const active = cnt[j] > 0;
     const isHit = activeSlot === j;
     const ver = verified[j];
@@ -2479,112 +2699,119 @@ function renderStage(st) {
 
     let tagTxt = active ? 'ACTIVE' : 'EMPTY';
     let tagCls = 'slot-tag';
-    if (ver === true) { tagTxt = 'WINNER ✓'; tagCls += ' t-win'; }
-    else if (ver === false && active) { tagTxt = 'FALSE POS ✕'; tagCls += ' t-reject'; }
-    else if (action === 'cancel') { tagTxt = 'DECREMENT −1'; tagCls += ' t-cancel'; }
-    else if (isHit && action === 'match') { tagTxt = 'MATCH +1'; tagCls += ' t-match'; }
+    if (ver === true) { tagTxt = 'WINNER'; tagCls += ' t-win'; }
+    else if (ver === false && active) { tagTxt = 'FALSE POS'; tagCls += ' t-reject'; }
+    else if (action === 'cancel') { tagTxt = '−1 BRICK'; tagCls += ' t-cancel'; }
+    else if (isHit && action === 'match') { tagTxt = '+1 BRICK'; tagCls += ' t-match'; }
     else if (isHit && action === 'claim') { tagTxt = 'CLAIMED'; tagCls += ' t-claim'; }
     else if (isHit && action === 'p2-hit') { tagTxt = 'TALLY +1'; tagCls += ' t-win'; }
 
-    const borderStyle = active && action !== 'cancel' && ver === null
-      ? `style="border-color:${sm.bd};"` : '';
-    const meterVal = phase === 'p1' ? cnt[j] : (active ? freq[j] : 0);
-    const meterDen = Math.max(1, phase === 'p1' ? Math.max(thr + 1, ...cnt) : Math.max(thr + 1, ...freq));
-    const meterPct = Math.min(100, Math.round((meterVal / meterDen) * 100));
-    const fillCol = ver === true ? 'var(--c-win)' : (ver === false ? 'var(--c-cancel)' : sm.css);
+    const borderStyle = active && action !== 'cancel' && ver === null ? `style="border-color:${sm.bd};"` : '';
+    const bricksCount = phase === 'p1' ? cnt[j] : (active ? freq[j] : 0);
+    const brickCol = ver === true ? 'var(--c-win)' : (ver === false ? 'var(--c-cancel)' : sm.css);
+    let bricksHtml = '';
+    if (bricksCount > 0) {
+      const showN = Math.min(bricksCount, 12);
+      for (let b = 0; b < showN; b++) {
+        bricksHtml += `<span class="v-brick" style="background:${brickCol}"></span>`;
+      }
+      if (bricksCount > 12) bricksHtml += `<span class="v-brick-empty">+${bricksCount - 12}</span>`;
+      if (action === 'cancel') bricksHtml += `<span class="v-brick ghost" title="1 brick cancelled"></span>`;
+    } else if (action === 'cancel') {
+      bricksHtml = `<span class="v-brick ghost" title="last brick cancelled"></span><span class="v-brick-empty">freed</span>`;
+    } else {
+      bricksHtml = `<span class="v-brick-empty">${phase === 'p1' ? '0 vote bricks' : 'vacant (ignored)'}</span>`;
+    }
 
     return `
       <div class="${cardCls}" ${borderStyle}>
         <div class="slot-top">
-          <span class="slot-lbl" style="color:${sm.css}">SLOT ${j + 1} · ${sn.c}</span>
+          <span class="slot-lbl">Throne ${j + 1} · ${slotVarHtml(impl, j, 'c')}</span>
           <span class="${tagCls}">${tagTxt}</span>
         </div>
         <div class="slot-main">
           <div class="slot-val ${active ? '' : 'vacant'}" style="${active ? `color:${sm.css}` : ''}">
-            ${active ? cand[j] : 'vacant'}
+            ${active ? cand[j] : 'empty'}
           </div>
           <div class="slot-cnt-box">
-            <span class="slot-cnt-k">${phase === 'p1' ? sn.n : sn.f}</span>
+            <span class="slot-cnt-k">${slotVarHtml(impl, j, phase === 'p1' ? 'n' : 'f')}</span>
             <span class="slot-cnt-v">${phase === 'p1' ? cnt[j] : (active ? freq[j] : '—')}</span>
           </div>
         </div>
-        <div class="vote-meter">
-          <div class="vote-fill" style="width:${meterPct}%; background:${fillCol};"></div>
-        </div>
+        <div class="vote-bricks">${bricksHtml}</div>
         <div class="slot-foot">
-          <span>${phase === 'p1' ? `vote balance` : (active ? `need &gt; ${thr} (≥ ${thr + 1})` : `ignored in Pass 2`)}</span>
-          <span>${phase === 'p1' ? `cnt=${cnt[j]}` : (active ? `${((freq[j] / N) * 100).toFixed(0)}%` : '0')}</span>
+          <span>${phase === 'p1' ? 'vote bricks' : (active ? `need &gt; ${thr}` : 'skipped')}</span>
+          <span>${phase === 'p1' ? `${cnt[j]} active` : (active ? `${((freq[j] / N) * 100).toFixed(0)}%` : '0%')}</span>
         </div>
       </div>
     `;
   }).join('');
 
-  // 3) PRIORITY GATE + CANCELLATION VAULT
-  const gCls = (stKey) => {
-    if (stKey === 'hit') return 'gate-row g-hit';
-    if (stKey === 'cancel') return 'gate-row g-cancel';
-    if (stKey === 'miss') return 'gate-row g-miss';
-    return 'gate-row';
-  };
+  const gCls = (g) => g === 'hit' ? 'gate-row g-hit' : (g === 'cancel' ? 'gate-row g-cancel' : (g === 'miss' ? 'gate-row g-miss' : 'gate-row'));
   const cancelPct = thr > 0 ? Math.min(100, Math.round((tuples.length / thr) * 100)) : 0;
   const tuplesHtml = tuples.length
     ? tuples.map((t, idx) => `
         <span class="cancel-tuple ${idx === tuples.length - 1 && action === 'cancel' ? 'latest' : ''}">
-          #${idx + 1} (${t.join('<span class="ct-sep">×</span>')})
+          <span class="hl-cancel">#${idx + 1}</span> (${t.map((v, ti) => ti < S ? H.slot(ti, v) : H.arr(v)).join(' × ')})
         </span>
       `).join('')
-    : `<span class="tuples-empty">No ${k}-way cancellations yet — need ${k} mutually distinct values simultaneously.</span>`;
+    : `<span class="tuples-empty">No ${H.k(k)}-way ${H.cancelT('Cancellations')} yet — triggers when ${H.k(k)} distinct elements meet.</span>`;
 
   wrap.innerHTML = `
     <section class="stage-card">
       <div class="card-head">
         <div class="card-title">
-          <span>Input Stream <span class="hl-arr">nums[0 .. ${N - 1}]</span></span>
+          <span>${H.arrT('Input Stream')} ${H.arr('nums')}[0 .. ${N - 1}]</span>
           <span class="phase-badge ${phaseClass}">${phaseLabel}</span>
-          ${kStepperHtml}
+          ${k2ToggleHtml}
         </div>
-        <div class="rule-strip">
-          <span class="rule-chip">Max Winners: <span class="hl-k">≤ ${S}</span></span>
-          <span class="rule-chip">Threshold: <span class="hl-k">&gt; ⌊${N}/${k}⌋ = ${thr}</span> (&gt; ${pctStr(k)})</span>
+        <div class="kpi-strip">
+          <span class="kpi-pill">${H.winT('Max Winners')} ≤ ${H.k(S)}</span>
+          <span class="kpi-pill">${H.kT('Strict Threshold')} &gt; ⌊${H.arr(N)} / ${H.k(k)}⌋ = ${H.k(thr)} (${pctStr(k)})</span>
+          <span class="kpi-pill">${H.cancelT('Cancellations')} ${H.cancel(tuples.length)} / ${H.k(thr)}</span>
         </div>
       </div>
       <div class="array-tape">${tapeHtml}</div>
+      <div class="intuition-bar ${st.intuitionCls || ''}">
+        <span class="ib-pill">INTUITION</span>
+        <span>${st.intuition}</span>
+      </div>
     </section>
 
     <div class="stage-split">
       <section class="stage-card">
         <div class="card-head">
-          <div class="card-title">Candidate Arena (<span class="hl-k">K − 1 = ${S}</span> Slot${S > 1 ? 's' : ''})</div>
-          <span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">${phase === 'p1' ? 'Pass 1 · Vote Balances' : 'Pass 2 · True Frequencies'}</span>
+          <div class="card-title">${H.ruleT('Candidate Thrones')} (${H.k('K')} − 1 = ${H.s4(S)} ${S > 1 ? 'Slots' : 'Slot'})</div>
+          <span style="font-size:11px;color:var(--ink-3)">${phase === 'p1' ? 'Each brick = 1 surviving vote' : 'Exact array counts'}</span>
         </div>
         <div class="slots-grid">${slotsHtml}</div>
       </section>
 
       <section class="stage-card">
         <div class="card-head">
-          <div class="card-title">Strict 3-Rule Priority Gate &amp; Cancellation Vault</div>
-          <span style="font-family:var(--mono);font-size:10.5px;color:var(--c-rule)">Match → Empty → Cancel</span>
+          <div class="card-title">${H.ruleT('Priority Gate')} &amp; ${H.cancelT('Elimination Vault')}</div>
+          <span style="font-size:11px;color:var(--ink-2)">${H.ruleT('Match')} → ${H.ruleT('Empty')} → ${H.cancelT('Cancel')}</span>
         </div>
         <div class="gate-list">
           <div class="${gCls(gate.r1)}">
             <span class="gate-num">1</span>
-            <span class="gate-txt"><b>MATCH FIRST:</b> Does <span class="hl-arr">x</span> equal any active slot (<span class="hl-s4">cnt[j]</span> &gt; 0)?</span>
-            <span class="gate-st">${gate.r1Txt || (phase === 'p1' ? 'WAIT' : 'PASS 2')}</span>
+            <span class="gate-txt">${H.ruleT('Match First')}: Does ${H.arr('x')} match any active throne (${H.s4('cnt')}[${H.s4('j')}] &gt; 0)?</span>
+            <span class="gate-st">${gate.r1Txt || (phase === 'p1' ? 'WAIT' : 'P2')}</span>
           </div>
           <div class="${gCls(gate.r2)}">
             <span class="gate-num">2</span>
-            <span class="gate-txt"><b>CLAIM EMPTY:</b> Else, is any slot vacant (<span class="hl-s4">cnt[j]</span> == 0)?</span>
-            <span class="gate-st">${gate.r2Txt || (phase === 'p1' ? 'WAIT' : 'PASS 2')}</span>
+            <span class="gate-txt">${H.ruleT('Claim Empty')}: Else, is any throne vacant (${H.s4('cnt')}[${H.s4('j')}] == 0)?</span>
+            <span class="gate-st">${gate.r2Txt || (phase === 'p1' ? 'WAIT' : 'P2')}</span>
           </div>
           <div class="${gCls(gate.r3)}">
             <span class="gate-num">3</span>
-            <span class="gate-txt"><b>${k}-WAY CANCEL:</b> Else, all ${S} slots full &amp; distinct → decrement all!</span>
-            <span class="gate-st">${gate.r3Txt || (phase === 'p1' ? 'WAIT' : 'PASS 2')}</span>
+            <span class="gate-txt">${H.cancelT(`${k}-Way Cancel`)}: Else, all ${H.k(S)} full &amp; distinct → drop 1 brick each!</span>
+            <span class="gate-st">${gate.r3Txt || (phase === 'p1' ? 'WAIT' : 'P2')}</span>
           </div>
         </div>
         <div class="vault-head">
-          <span>Annihilated ${k}-Tuples (Pigeonhole Bound ≤ ⌊${N}/${k}⌋ = ${thr})</span>
-          <span class="hl-cancel">${tuples.length} / ${thr}</span>
+          <span>${H.cancelT('Annihilated')} ${H.k(k)}-Tuples (Bound ≤ ⌊${H.arr(N)} / ${H.k(k)}⌋ = ${H.k(thr)})</span>
+          <span>${H.cancel(tuples.length)} / ${H.k(thr)}</span>
         </div>
         <div class="vault-bar"><div class="vault-fill" style="width:${cancelPct}%"></div></div>
         <div class="tuples-wrap">${tuplesHtml}</div>
@@ -2593,52 +2820,49 @@ function renderStage(st) {
 
     <section class="stage-card">
       <div class="card-head">
-        <div class="card-title">Live Frequency vs. Strict Threshold Line (<span class="hl-k">freq &gt; ${thr}</span>)</div>
-        <div class="rule-strip">
-          <span class="rule-chip"><span class="leg-sw" style="background:var(--c-win);display:inline-block"></span> &gt; ${thr} Winner</span>
-          <span class="rule-chip"><span class="leg-sw" style="background:var(--c-s1);display:inline-block"></span> Active Survivor</span>
-          <span class="rule-chip"><span class="leg-sw" style="background:var(--c-cancel);display:inline-block"></span> False Positive / Tie</span>
+        <div class="card-title">${H.winT('Live Frequency')} vs. ${H.kT('Strict Threshold')} (${H.win('freq')} &gt; ${H.k(thr)})</div>
+        <div class="kpi-strip">
+          <span class="kpi-pill"><span class="leg-sw" style="background:var(--c-win)"></span> ${H.winT('Winner')} (&gt; ${H.k(thr)})</span>
+          <span class="kpi-pill"><span class="leg-sw" style="background:var(--c-s1)"></span> Active Survivor</span>
+          <span class="kpi-pill"><span class="leg-sw" style="background:var(--c-cancel)"></span> ${H.cancelT('False Positive')} / Tie</span>
         </div>
       </div>
       <div class="chart-box" id="chartBox"></div>
     </section>
   `;
 
-  if (state.mode === 'kgen') {
-    const dec = $('btnKDec'), inc = $('btnKInc');
-    if (dec) dec.onclick = () => { if (state.genK > 2) { state.genK--; rebuild(true); } };
-    if (inc) inc.onclick = () => { if (state.genK < 8) { state.genK++; rebuild(true); } };
+  if (k === 2) {
+    const bSkip = $('btnSkipP2');
+    if (bSkip) bSkip.onclick = () => { state.skipPass2K2 = !state.skipPass2K2; rebuild(true); };
   }
 
   drawFrequencySVG(st);
 }
 
-/* 1:1 Aspect-Ratio SVG Chart (Uses True Container Pixel Dimensions, Never Distorted) */
+/* Crisp 1:1 Aspect-Ratio SVG Chart (Never Warped) */
 function drawFrequencySVG(st) {
   const box = $('chartBox');
   if (!box) return;
-  const W = Math.max(320, Math.floor(box.clientWidth || 680));
-  const Hh = Math.max(160, Math.floor(box.clientHeight || 185));
+  const W = Math.max(320, Math.floor(box.clientWidth || 720));
+  const Hh = Math.max(175, Math.floor(box.clientHeight || 196));
 
   const trueMap = trueFreqMap(state.nums);
   const vals = Array.from(trueMap.keys()).sort((a, b) => trueMap.get(b) - trueMap.get(a) || a - b);
   const maxY = Math.max(st.thr + 2, ...Array.from(trueMap.values()));
 
-  const padL = 38, padR = 18, padT = 20, padB = 30;
+  const padL = 38, padR = 20, padT = 22, padB = 30;
   const plotW = W - padL - padR;
   const plotH = Hh - padT - padB;
   const yOf = (v) => padT + plotH * (1 - v / maxY);
 
   const slotOfVal = new Map();
-  for (let j = 0; j < st.S; j++) {
-    if (st.cnt[j] > 0) slotOfVal.set(st.cand[j], j);
-  }
+  for (let j = 0; j < st.S; j++) if (st.cnt[j] > 0) slotOfVal.set(st.cand[j], j);
 
   const dark = document.documentElement.getAttribute('data-theme') !== 'alabaster';
   const ink = dark ? '#f2f5fa' : '#111827';
   const ink2 = dark ? '#9fb0c8' : '#4b5563';
-  const lineCol = dark ? '#263144' : '#dad5cb';
-  const ghostFill = dark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)';
+  const lineCol = dark ? '#253044' : '#dad5cb';
+  const ghostFill = dark ? 'rgba(148,163,184,0.11)' : 'rgba(15,23,42,0.06)';
   const kHex = themeHex('k');
   const winHex = themeHex('win');
   const cancelHex = themeHex('cancel');
@@ -2646,7 +2870,6 @@ function drawFrequencySVG(st) {
 
   let svg = `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" xmlns="http://www.w3.org/2000/svg">`;
 
-  // Horizontal integer ticks (subtle solid lines, crisp labels)
   const tickStep = maxY > 10 ? 2 : 1;
   for (let v = 0; v <= maxY; v += tickStep) {
     const y = yOf(v);
@@ -2654,9 +2877,8 @@ function drawFrequencySVG(st) {
     svg += `<text x="${padL - 8}" y="${y + 3.5}" text-anchor="end" fill="${ink2}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">${v}</text>`;
   }
 
-  // Bars
   const slotW = plotW / Math.max(1, vals.length);
-  const barW = Math.min(44, Math.max(14, slotW * 0.56));
+  const barW = Math.min(46, Math.max(14, slotW * 0.56));
 
   vals.forEach((val, idx) => {
     const cx = padL + slotW * (idx + 0.5);
@@ -2664,17 +2886,14 @@ function drawFrequencySVG(st) {
     const totalF = trueMap.get(val);
     const seenF = st.phase === 'p1' ? (st.scannedFreq.get(val) || 0) : totalF;
     const slotJ = slotOfVal.has(val) ? slotOfVal.get(val) : -1;
-    const isWin = totalF > st.thr;
     const isTie = totalF === st.thr && st.N % st.k === 0;
     const isVerifiedWin = slotJ !== -1 && st.verified[slotJ] === true;
     const isFalsePos = slotJ !== -1 && st.verified[slotJ] === false;
 
-    // Ghost outline of full frequency
     const gy = yOf(totalF);
     const gh = Math.max(0, yOf(0) - gy);
     svg += `<rect x="${bx}" y="${gy}" width="${barW}" height="${gh}" rx="6" fill="${ghostFill}" stroke="${lineCol}" stroke-dasharray="3 2" stroke-width="1"/>`;
 
-    // Active filled bar (seen so far in Pass 1; verified tally in Pass 2 / Done)
     let fillHVal = seenF;
     let barColor = arrHex;
     if (st.phase === 'p1') {
@@ -2693,32 +2912,28 @@ function drawFrequencySVG(st) {
     const fh = Math.max(0, yOf(0) - fy);
     svg += `<rect x="${bx}" y="${fy}" width="${barW}" height="${fh}" rx="6" fill="${barColor}" fill-opacity="0.88"/>`;
 
-    // Pass-1 vote balance marker dot inside bar if active candidate
     if (slotJ !== -1 && st.phase === 'p1') {
       const cy = yOf(st.cnt[slotJ]);
       svg += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${ink}" stroke="${barColor}" stroke-width="2"/>`;
     }
 
-    // Top count label
     const lblY = Math.min(gy, fy) - 6;
     const badgeTxt = isVerifiedWin ? `${totalF} ✓` : (isFalsePos ? `${totalF} ✕` : (isTie && st.phase === 'done' ? `${totalF} =` : `${fillHVal}/${totalF}`));
-    svg += `<text x="${cx}" y="${Math.max(11, lblY)}" text-anchor="middle" fill="${isVerifiedWin ? winHex : (isFalsePos ? cancelHex : ink)}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">${badgeTxt}</text>`;
-
-    // X-axis element value label
-    svg += `<text x="${cx}" y="${Hh - 10}" text-anchor="middle" fill="${slotJ !== -1 ? barColor : ink2}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800">${val}</text>`;
+    svg += `<text x="${cx}" y="${Math.max(12, lblY)}" text-anchor="middle" fill="${isVerifiedWin ? winHex : (isFalsePos ? cancelHex : ink)}" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="700">${badgeTxt}</text>`;
+    svg += `<text x="${cx}" y="${Hh - 10}" text-anchor="middle" fill="${slotJ !== -1 ? barColor : ink2}" font-family="JetBrains Mono, monospace" font-size="11.2" font-weight="800">${val}</text>`;
   });
 
-  // Threshold dashed line at y = threshold
+  // Strict Threshold Line
   const ty = yOf(st.thr);
   svg += `<line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="${kHex}" stroke-width="2" stroke-dasharray="6 4"/>`;
-  svg += `<rect x="${W - padR - 146}" y="${Math.max(2, ty - 18)}" width="144" height="16" rx="5" fill="${kHex}"/>`;
-  svg += `<text x="${W - padR - 74}" y="${Math.max(13, ty - 7)}" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800">STRICT &gt; ⌊N/K⌋ = ${st.thr}</text>`;
+  svg += `<rect x="${W - padR - 154}" y="${Math.max(2, ty - 18)}" width="152" height="16" rx="5" fill="${kHex}"/>`;
+  svg += `<text x="${W - padR - 78}" y="${Math.max(13, ty - 7)}" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800">STRICT THRESHOLD &gt; ${st.thr}</text>`;
 
   svg += `</svg>`;
   box.innerHTML = svg;
 }
 
-/* Highlight Java Code Lines with Distinct Semantic Colors */
+/* Syntax Highlighting for Synchronized Java Code (Zero Operator Coloring) */
 function highlightJava(line) {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const cmIdx = line.indexOf('//');
@@ -2726,8 +2941,7 @@ function highlightJava(line) {
   const cmPart = cmIdx === -1 ? '' : `<span class="cm">${esc(line.slice(cmIdx))}</span>`;
 
   let s = esc(codePart);
-  const kw = /\b(class|public|int|for|if|else|return|new)\b/g;
-  s = s.replace(kw, '<span class="kw">$1</span>');
+  s = s.replace(/\b(class|public|int|for|if|else|return|new)\b/g, '<span class="kw">$1</span>');
   s = s.replace(/\b(nums|x)\b/g, '<span class="hl-arr">$1</span>');
   s = s.replace(/\b(k|slots|threshold)\b/g, '<span class="hl-k">$1</span>');
   s = s.replace(/\b(c1|n1|f1)\b/g, '<span class="hl-s1">$1</span>');
@@ -2738,10 +2952,19 @@ function highlightJava(line) {
   return s + cmPart;
 }
 
+function activeCodeLines() {
+  const impl = implModeFor(state.k);
+  if (impl === 'k2') return state.skipPass2K2 ? METHOD_META.k2.codeSkip : METHOD_META.k2.codeVerify;
+  return METHOD_META[impl].code;
+}
+
 function renderCode(st) {
-  const meta = METHOD_META[state.mode];
-  $('codeMethodLbl').textContent = meta.label;
-  $('codeBox').innerHTML = meta.code.map((ln, idx) => {
+  const impl = implModeFor(state.k);
+  const lines = activeCodeLines();
+  $('codeMethodLbl').textContent = impl === 'k2' && state.skipPass2K2
+    ? 'Java · K = 2 Single-Pass (Assumes Majority)'
+    : (impl === 'kgen' ? `Java · General K = ${state.k} (Misra-Gries)` : METHOD_META[impl].label);
+  $('codeBox').innerHTML = lines.map((ln, idx) => {
     const no = idx + 1;
     const active = st.line === no;
     const hit = st.hits[no] || 0;
@@ -2756,9 +2979,10 @@ function renderCode(st) {
 }
 
 function renderAnalysis() {
-  const meta = METHOD_META[state.mode];
+  const impl = implModeFor(state.k);
+  const meta = METHOD_META[impl];
   const N = state.nums.length;
-  const k = activeK();
+  const k = state.k;
   const distinct = trueFreqMap(state.nums).size;
 
   $('cxRow').innerHTML = `
@@ -2774,21 +2998,20 @@ function renderAnalysis() {
     </div>
   `;
 
-  $('proofList').innerHTML = meta.proofs.map(p => `
+  $('proofList').innerHTML = meta.proofs(state.skipPass2K2).map(p => `
     <div class="pt-row">
       <span class="pt-tag ${p.cls}">${p.tag}</span>
       <div>${p.html}</div>
     </div>
   `).join('');
 
-  // Live benchmark comparing approaches on current nums
   const rows = [
-    { name: `Boyer-Moore K = 2 (1 slot)`, ops: 2 * N, space: 'O(1) · 2 regs', cur: state.mode === 'k2' },
-    { name: `Boyer-Moore K = 3 (2 slots)`, ops: 3 * N, space: 'O(1) · 4 regs', cur: state.mode === 'k3' },
-    { name: `Boyer-Moore K = 4 (3 slots)`, ops: 4 * N, space: 'O(1) · 6 regs', cur: state.mode === 'k4' },
-    { name: `Misra-Gries General K = ${state.genK}`, ops: 2 * N * (state.genK - 1), space: `O(K) · ${2 * (state.genK - 1)} ints`, cur: state.mode === 'kgen' },
-    { name: `Sorting + Linear Run Scan`, ops: Math.round(N * Math.max(1, Math.log2(N))) + N, space: 'O(log N) / mutates', cur: false },
-    { name: `HashMap Frequency Table`, ops: N * 5 + distinct * 2, space: `O(${distinct}) boxed entries`, cur: false }
+    { name: `Boyer-Moore K = 2 (1 slot)`, ops: (k === 2 && state.skipPass2K2 ? N : 2 * N), space: 'O(1) · 2 regs', cur: k === 2 },
+    { name: `Boyer-Moore K = 3 (2 slots)`, ops: 3 * N, space: 'O(1) · 4 regs', cur: k === 3 },
+    { name: `Boyer-Moore K = 4 (3 slots)`, ops: 4 * N, space: 'O(1) · 6 regs', cur: k === 4 },
+    { name: `Misra-Gries General K = ${k}`, ops: 2 * N * (k - 1), space: `O(K) · ${2 * (k - 1)} ints`, cur: k >= 5 },
+    { name: `Sort + Contiguous Run Scan`, ops: Math.round(N * Math.max(1, Math.log2(N))) + N, space: 'O(log N) / mutates', cur: false },
+    { name: `HashMap Frequency Table`, ops: N * 5 + distinct * 2, space: `O(${distinct}) boxed nodes`, cur: false }
   ];
   const maxOps = Math.max(...rows.map(r => r.ops), 1);
   $('benchList').innerHTML = rows.map(r => `
@@ -2806,10 +3029,8 @@ function renderStep() {
   const st = state.steps[state.idx];
   if (!st) return;
 
-  // Stage
   renderStage(st);
 
-  // Study Rail: Step Tab
   const pill = $('sPill');
   pill.className = `step-pill ${st.pillCls || ''}`;
   pill.textContent = st.pill;
@@ -2831,31 +3052,30 @@ function renderStep() {
     </div>
   `).join('');
 
-  // Verdict banner
   const activeVals = [];
   for (let j = 0; j < st.S; j++) if (st.cnt[j] > 0) activeVals.push(st.cand[j]);
   const vb = $('sVerdict');
   if (st.phase === 'done') {
-    vb.className = `verdict-banner ${st.winners.length ? 'v-win' : ''}`;
-    $('vLbl').textContent = `VERIFIED MAJORITY (> ${pctStr(st.k)})`;
-    $('vVal').textContent = st.winners.length ? `[${st.winners.join(', ')}]` : '[] (none)';
+    vb.className = `verdict-banner ${st.skipFailed ? 'v-fail' : (st.winners.length ? 'v-win' : '')}`;
+    $('vLbl').textContent = st.skipFailed ? 'SKIP-PASS-2 FAILURE!' : `VERIFIED MAJORITY (> ${pctStr(st.k)})`;
+    $('vVal').innerHTML = st.winners.length
+      ? `[${st.winners.map(v => st.skipFailed ? H.cancel(v) : H.win(v)).join(', ')}]`
+      : '[] (none)';
   } else {
     vb.className = 'verdict-banner';
-    $('vLbl').textContent = st.phase === 'p1' ? 'ACTIVE CANDIDATE SLOTS' : 'SURVIVORS UNDER VERIFICATION';
-    $('vVal').textContent = activeVals.length ? `[${activeVals.join(', ')}]` : '[] (all vacant)';
+    $('vLbl').textContent = st.phase === 'p1' ? 'ACTIVE CANDIDATE THRONES' : 'SURVIVORS UNDER VERIFICATION';
+    $('vVal').innerHTML = activeVals.length ? `[${activeVals.map((v, j) => H.slot(j, v)).join(', ')}]` : '[] (all empty)';
   }
-  $('vMeta').textContent = `> ⌊${st.N}/${st.k}⌋ = ${st.thr}`;
+  $('vMeta').innerHTML = `${H.kT('Threshold')} &gt; ${H.k(st.thr)}`;
 
   $('sMetrics').innerHTML = `
-    <div class="met-card"><div class="met-k">Cancels</div><div class="met-v">${st.tuples.length}/${st.thr}</div></div>
+    <div class="met-card"><div class="met-k">Cancels</div><div class="met-v">${st.tuples.length} / ${st.thr}</div></div>
     <div class="met-card"><div class="met-k">Checks</div><div class="met-v">${st.comps}</div></div>
     <div class="met-card"><div class="met-k">Updates</div><div class="met-v">${st.updates}</div></div>
   `;
 
-  // Code tab
   renderCode(st);
 
-  // Transport telemetry
   const total = state.steps.length;
   const pad3 = (n) => String(n).padStart(3, '0');
   $('teleStep').textContent = `STEP ${pad3(state.idx + 1)}/${pad3(total)}`;
@@ -2864,208 +3084,151 @@ function renderStep() {
   sc.value = state.idx;
 
   const tm = $('teleMode');
-  if (state.idx === total - 1) {
-    tm.textContent = 'DONE';
-    tm.className = 'tele-mode done';
-  } else if (state.playing) {
-    tm.textContent = 'RUNNING';
-    tm.className = 'tele-mode running';
-  } else if (state.idx > 0) {
-    tm.textContent = 'PAUSED';
-    tm.className = 'tele-mode paused';
-  } else {
-    tm.textContent = 'READY';
-    tm.className = 'tele-mode';
-  }
+  if (state.idx === total - 1) { tm.textContent = 'DONE'; tm.className = 'tele-mode done'; }
+  else if (state.playing) { tm.textContent = 'RUNNING'; tm.className = 'tele-mode running'; }
+  else if (state.idx > 0) { tm.textContent = 'PAUSED'; tm.className = 'tele-mode paused'; }
+  else { tm.textContent = 'READY'; tm.className = 'tele-mode'; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   6. NOTES MODAL (WIDE MULTI-COLUMN MONOGRAPH + LIVE TELEMETRY)
+   7. WIDE NOTES MODAL — PASS-2 NECESSITY PROOF & LIVE TELEMETRY
    ═══════════════════════════════════════════════════════════════════════════ */
 function renderNotes() {
   const N = state.nums.length;
-  const k = activeK();
-  const S = k - 1;
+  const k = state.k;
   const thr = Math.floor(N / k);
   const wins = trueWinners(state.nums, k);
   const distinct = trueFreqMap(state.nums).size;
 
   $('notesBody').innerHTML = `
+    <div class="note-card highlight-card">
+      <h3>Is ${H.ruleT('Pass 2 Verification')} Really Required? (Exact Answer &amp; Failing Counterexamples)</h3>
+      <p><b>Short Answer:</b> You can skip ${H.ruleT('Pass 2')} <b>ONLY</b> when ${H.k('K')} = 2 <b>AND</b> the problem explicitly guarantees a majority element exists. In EVERY other situation, skipping ${H.ruleT('Pass 2')} produces wrong answers:</p>
+      <ul>
+        <li><b>Case 1 — ${H.k('K')} = 2 with Majority Guaranteed (${H.winT('Pass 2 Skippable')}):</b> If a &gt; 50% element exists, it MUST survive ${H.ruleT('Pass 1')}. Because there is only 1 slot, that lone survivor MUST be the ${H.winT('Winner')} — 1 pass suffices!</li>
+        <li><b>Case 2 — ${H.k('K')} = 2 on General Arrays (${H.cancelT('Pass 2 Required')}):</b> Counterexample: ${H.arr('nums')} = [1, 2, 3] (${H.kT('Threshold')} &gt; 1). Pair (1, 2) cancels, then 3 claims the empty slot with ${H.s1('n1')} = 1. Skipping ${H.ruleT('Pass 2')} falsely returns 3 even though true count is 1 ≤ 1!</li>
+        <li><b>Case 3 — ${H.k('K')} ≥ 3 Even When 1 Winner Is Guaranteed (${H.cancelT('Pass 2 ALWAYS Required')}):</b> Counterexample for ${H.k('K')} = 3: ${H.arr('nums')} = [7, 7, 7, 7, 7, 7, 9, 9] (${H.kT('Threshold')} &gt; ⌊8 / 3⌋ = 2). Here 7 wins (6 / 8), yet Slot 2 holds ${H.s2('c2')} = 9 with ${H.s2('n2')} = 2 — even a count of 2 is STILL a ${H.cancelT('False Positive')} (2 ≤ 2)!</li>
+      </ul>
+    </div>
+
     <div class="notes-grid-2">
       <div class="note-card">
-        <h3>1. Pigeonhole Limit Rule (Why Only <span class="hl-k">K − 1</span> Slots?)</h3>
-        <p>An element <span class="hl-arr">x</span> is a <span class="hl-k">K</span>-majority winner iff its true count strictly exceeds ⌊<span class="hl-arr">N</span> / <span class="hl-k">K</span>⌋ (i.e., at least ⌊<span class="hl-arr">N</span> / <span class="hl-k">K</span>⌋ + 1 occurrences).</p>
+        <h3>1. Pigeonhole Rule (Why Only ${H.k('K')} − 1 Slots?)</h3>
+        <p>An element ${H.arr('x')} is a ${H.winT('Winner')} iff its ${H.winT('Live Frequency')} strictly exceeds ⌊${H.arr('N')} / ${H.k('K')}⌋ (at least ⌊${H.arr('N')} / ${H.k('K')}⌋ + 1 occurrences).</p>
         <div class="note-tex" id="nt1"></div>
         <ul>
-          <li><span class="hl-k">K = 2</span> (&gt; 50%): at most <b>1 winner</b> → <b>1 slot</b> (LC 169).</li>
-          <li><span class="hl-k">K = 3</span> (&gt; 33.3%): at most <b>2 winners</b> → <b>2 slots</b> (LC 229).</li>
-          <li><span class="hl-k">K = 4</span> (&gt; 25%): at most <b>3 winners</b> → <b>3 slots</b>.</li>
-          <li><b>Strict <code>&gt;</code> vs Inclusive <code>≥</code>:</b> If a problem asks <i>at least</i> 50% (<code>≥ N/2</code>) or <i>at least</i> 25% (<code>≥ N/4</code>), up to <span class="hl-k">K</span> distinct elements can tie (e.g. <code>[1, 2]</code> or <code>[1, 2, 3, 4]</code>), requiring <span class="hl-k">K</span> slots instead of <span class="hl-k">K − 1</span>!</li>
+          <li>${H.k('K')} = 2 (&gt; 50%): ${H.winT('Max Winners')} ≤ 1 → 1 slot.</li>
+          <li>${H.k('K')} = 3 (&gt; 33.3%): ${H.winT('Max Winners')} ≤ 2 → 2 slots.</li>
+          <li>${H.k('K')} = 4 (&gt; 25%): ${H.winT('Max Winners')} ≤ 3 → 3 slots.</li>
+          <li><b>Strict &gt; vs Inclusive ≥:</b> Exact ties like [1, 2] (two 50% elements) or [1, 2, 3, 4] (four 25% elements) allow up to ${H.k('K')} tied winners — inclusive ≥ needs ${H.k('K')} slots instead of ${H.k('K')} − 1.</li>
         </ul>
       </div>
 
       <div class="note-card">
-        <h3>2. The <span class="hl-k">K</span>-Way Cancellation Conservation Proof</h3>
-        <p>Whenever all <span class="hl-k">K − 1</span> candidate slots are occupied and a new outsider <span class="hl-arr">x</span> matches none of them, we hold <span class="hl-k">K</span> <b>mutually distinct elements</b> and remove 1 copy of each.</p>
+        <h3>2. The ${H.k('K')}-Way ${H.cancelT('Cancellation')} Conservation Proof</h3>
+        <p>Whenever all ${H.k('K')} − 1 thrones are occupied and an outsider ${H.arr('x')} matches none of them, we eliminate 1 copy of each of those ${H.k('K')} mutually distinct elements.</p>
         <div class="note-tex" id="nt2"></div>
         <ul>
-          <li>Each cancellation consumes exactly <span class="hl-k">K</span> elements from the array, so total cancellations ≤ ⌊<span class="hl-arr">N</span> / <span class="hl-k">K</span>⌋.</li>
-          <li>A true majority element <span class="hl-win">w</span> appears ≥ ⌊<span class="hl-arr">N</span> / <span class="hl-k">K</span>⌋ + 1 times and can lose <b>at most 1 copy</b> per cancellation.</li>
-          <li>Therefore <span class="hl-win">w</span> is <b>mathematically guaranteed</b> to end Pass 1 inside one of the <span class="hl-k">K − 1</span> active slots with count ≥ 1!</li>
+          <li>Each ${H.cancelT('Cancellation')} consumes ${H.k('K')} array elements, so total ${H.cancelT('Cancellations')} ≤ ⌊${H.arr('N')} / ${H.k('K')}⌋.</li>
+          <li>Any true ${H.winT('Winner')} loses at most 1 copy per cancellation, so at least 1 copy MUST remain standing on a throne after ${H.ruleT('Pass 1')}.</li>
         </ul>
       </div>
 
       <div class="note-card">
-        <h3>3. Three Mandatory Regulations &amp; Bug Traps</h3>
+        <h3>3. Mandatory Implementation Regulations</h3>
         <ul>
-          <li><b>Regulation A — Match Before Empty:</b> Always test whether <span class="hl-arr">x</span> matches ANY active slot (<span class="hl-s4">cnt[j]</span> &gt; 0) BEFORE assigning <span class="hl-arr">x</span> to an empty slot (<span class="hl-s4">cnt[j]</span> == 0). Checking empty first duplicates the same value into two slots, breaking the <span class="hl-k">K</span>-distinct invariant!</li>
-          <li><b>Regulation B — Mandatory Pass 2 Verification:</b> Surviving Pass 1 is <b>necessary, NOT sufficient</b>. On <code>[1, 2, 3]</code> (<span class="hl-k">K = 2</span>), <code>3</code> survives with count 1 even though 1 ≤ ⌊3/2⌋. Pass 2 can ONLY be skipped when a majority is guaranteed (LC 169).</li>
-          <li><b>Regulation C — Active Slot Guard (<code>cnt &gt; 0</code>):</b> Never initialize candidates to magic sentinels like <code>0</code> or <code>Integer.MIN_VALUE</code> without guarding with <code>cnt &gt; 0</code> — otherwise valid inputs containing those numbers corrupt Pass 1 or get double-counted in Pass 2.</li>
+          <li><b>${H.ruleT('Match First')} Before ${H.ruleT('Claim Empty')}:</b> Always test whether ${H.arr('x')} matches ANY active slot (${H.s4('cnt')}[${H.s4('j')}] &gt; 0) before assigning an empty slot. Reversing this places duplicate values into two slots and breaks the ${H.k('K')}-distinct invariant.</li>
+          <li><b>Active Slot Guard (${H.s4('cnt')} &gt; 0):</b> Never rely on magic sentinels like 0 or <code>Integer.MIN_VALUE</code> without guarding with ${H.s4('cnt')} &gt; 0 — otherwise arrays containing 0 or negative values corrupt voting.</li>
         </ul>
       </div>
 
       <div class="note-card">
-        <h3>4. Constant-Factor &amp; JVM Engineering Analysis</h3>
+        <h3>4. Constant-Factor &amp; Memory Engineering</h3>
         <ul>
-          <li><b>Zero Boxing &amp; Zero Heap:</b> For <span class="hl-k">K ∈ {2, 3, 4}</span>, unrolled primitive registers (<span class="hl-s1">c1, n1</span>, <span class="hl-s2">c2, n2</span>, <span class="hl-s3">c3, n3</span>) live entirely in CPU registers — zero heap allocation, zero GC pressure, zero hash computation.</li>
-          <li><b>Primitive Misra-Gries (General <span class="hl-k">K</span>):</b> Using <code>int[K − 1]</code> arrays keeps all counters inside a single 64-byte L1 cache line (for <span class="hl-k">K ≤ 17</span>), beating <code>HashMap&lt;Integer,Integer&gt;</code> by 5–10× in practice.</li>
-          <li><b>Streaming Advantage:</b> Pass 1 is a single-pass online streaming algorithm over unbounded data; Pass 2 only requires a second sequential read (or exact storage of the stream).</li>
+          <li><b>Scalar Registers (${H.k('K')} = 2, 3, 4):</b> Unrolled primitive variables (${H.s1('c1')}, ${H.s2('c2')}, ${H.s3('c3')} + counts) live directly in CPU registers with zero heap allocation and zero boxing.</li>
+          <li><b>Primitive Arrays (General ${H.k('K')}):</b> Using <code>int[K - 1]</code> keeps all counters in a single 64-byte L1 cache line (for ${H.k('K')} ≤ 17), beating <code>HashMap&lt;Integer, Integer&gt;</code> by 5–10×.</li>
         </ul>
       </div>
     </div>
 
     <div class="note-card">
-      <h3>5. Live Comparison Telemetry on Active Array (<span class="hl-arr">N = ${N}</span>, <span class="hl-k">K = ${k}</span>, threshold &gt; ${thr}, Winners: <span class="hl-win">[${wins.map(w => w.val).join(', ')}]</span>)</h3>
+      <h3>5. Live Comparison Telemetry (${H.arr('N')} = ${N}, ${H.k('K')} = ${k}, ${H.kT('Threshold')} &gt; ${thr}, ${H.winT('Winners')}: [${wins.map(w => H.win(w.val)).join(', ')}])</h3>
       <table class="notes-tbl">
         <thead>
-          <tr>
-            <th>Algorithm / Method</th>
-            <th>Time</th>
-            <th>Space</th>
-            <th>Passes</th>
-            <th>Verify Pass?</th>
-            <th>Active Dataset Ops (N = ${N})</th>
-          </tr>
+          <tr><th>Method</th><th>Time</th><th>Space</th><th>Pass 2?</th><th>Active Dataset (N = ${N})</th></tr>
         </thead>
         <tbody>
-          <tr class="${state.mode === 'k2' ? 'hi' : ''}">
-            <td><b>Boyer-Moore K = 2</b> (&gt; 50% · LC 169)</td>
-            <td>Θ(N)</td>
-            <td>O(1) · 2 regs</td>
-            <td>1 or 2</td>
-            <td>Optional if guaranteed</td>
-            <td>${2 * N} checks · 1 slot</td>
-          </tr>
-          <tr class="${state.mode === 'k3' ? 'hi' : ''}">
-            <td><b>Boyer-Moore K = 3</b> (&gt; 33.3% · LC 229)</td>
-            <td>Θ(N)</td>
-            <td>O(1) · 4 regs</td>
-            <td>2</td>
-            <td>Mandatory</td>
-            <td>${3 * N} checks · 2 slots</td>
-          </tr>
-          <tr class="${state.mode === 'k4' ? 'hi' : ''}">
-            <td><b>Boyer-Moore K = 4</b> (&gt; 25%)</td>
-            <td>Θ(N)</td>
-            <td>O(1) · 6 regs</td>
-            <td>2</td>
-            <td>Mandatory</td>
-            <td>${4 * N} checks · 3 slots</td>
-          </tr>
-          <tr class="${state.mode === 'kgen' ? 'hi' : ''}">
-            <td><b>Misra-Gries General K = ${state.genK}</b> (&gt; ${pctStr(state.genK)})</td>
-            <td>O(N · K)</td>
-            <td>O(K) · ${2 * (state.genK - 1)} ints</td>
-            <td>2</td>
-            <td>Mandatory</td>
-            <td>≤ ${2 * N * (state.genK - 1)} checks · ${state.genK - 1} slots</td>
-          </tr>
-          <tr>
-            <td><b>HashMap Frequency Count</b> (Naive)</td>
-            <td>Θ(N) avg</td>
-            <td>O(U) = O(${distinct})</td>
-            <td>1 + map</td>
-            <td>Built-in</td>
-            <td>${N} hashes + ${distinct} boxed nodes</td>
-          </tr>
-          <tr>
-            <td><b>Sort + Contiguous Run Scan</b></td>
-            <td>Θ(N log N)</td>
-            <td>O(log N)</td>
-            <td>Sort + 1</td>
-            <td>Built-in</td>
-            <td>~${Math.round(N * Math.max(1, Math.log2(N))) + N} ops · mutates input</td>
-          </tr>
+          <tr class="${k === 2 ? 'hi' : ''}"><td><b>Boyer-Moore K = 2</b> (&gt; 50%)</td><td>Θ(N)</td><td>O(1) · 2 regs</td><td>Only if not guaranteed</td><td>${2 * N} checks · 1 slot</td></tr>
+          <tr class="${k === 3 ? 'hi' : ''}"><td><b>Boyer-Moore K = 3</b> (&gt; 33.3%)</td><td>Θ(N)</td><td>O(1) · 4 regs</td><td>Always mandatory</td><td>${3 * N} checks · 2 slots</td></tr>
+          <tr class="${k === 4 ? 'hi' : ''}"><td><b>Boyer-Moore K = 4</b> (&gt; 25%)</td><td>Θ(N)</td><td>O(1) · 6 regs</td><td>Always mandatory</td><td>${4 * N} checks · 3 slots</td></tr>
+          <tr class="${k >= 5 ? 'hi' : ''}"><td><b>Misra-Gries General K = ${k}</b> (&gt; ${pctStr(k)})</td><td>O(N · K)</td><td>O(K) · ${2 * (k - 1)} ints</td><td>Always mandatory</td><td>≤ ${2 * N * (k - 1)} checks · ${k - 1} slots</td></tr>
+          <tr><td><b>HashMap Frequency Table</b></td><td>Θ(N) avg</td><td>O(${distinct}) boxed</td><td>Built-in</td><td>${N} hashes + ${distinct} heap nodes</td></tr>
+          <tr><td><b>Sort + Linear Run Scan</b></td><td>Θ(N log N)</td><td>O(log N)</td><td>Built-in</td><td>~${Math.round(N * Math.max(1, Math.log2(N))) + N} ops · mutates input</td></tr>
         </tbody>
       </table>
     </div>
   `;
 
-  renderTex($('nt1'), `${tc('k', 'K')} \\cdot \\left(\\left\\lfloor \\frac{${tc('arr', 'N')}}{${tc('k', 'K')}} \\right\\rfloor + 1\\right) > ${tc('k', 'K')} \\cdot \\frac{${tc('arr', 'N')}}{${tc('k', 'K')}} = ${tc('arr', 'N')} \\implies \\text{at most } ${tc('k', 'K - 1')} \\text{ winners}`);
+  renderTex($('nt1'), `${tc('k', 'K')} \\cdot \\left(\\left\\lfloor \\frac{${tc('arr', 'N')}}{${tc('k', 'K')}} \\right\\rfloor + 1\\right) > ${tc('arr', 'N')} \\implies \\text{at most } ${tc('k', 'K')} - 1 \\text{ winners}`);
   renderTex($('nt2'), `${tc('win', '\\text{rem}')}(w) \\ge ${tc('win', '\\text{freq}')}(w) - ${tc('cancel', '\\text{cancels}')} \\ge \\left(\\left\\lfloor \\frac{${tc('arr', 'N')}}{${tc('k', 'K')}} \\right\\rfloor + 1\\right) - \\left\\lfloor \\frac{${tc('arr', 'N')}}{${tc('k', 'K')}} \\right\\rfloor = 1`);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   7. PLAYBACK, MODE SWITCHING, INPUT STUDIO & KEYBOARD SHORTCUTS
+   8. DICE RANDOMIZER, AUTO-VALIDATION, K-SPECIFIC STUDIO & SHORTCUTS
    ═══════════════════════════════════════════════════════════════════════════ */
-function stopPlay() {
-  state.playing = false;
-  if (state.timer) { clearTimeout(state.timer); state.timer = null; }
-  $('playIco').innerHTML = '<path d="M8 5.14v14l11-7-11-7z"/>';
-}
-
-function scheduleNext() {
-  if (!state.playing) return;
-  if (state.idx >= state.steps.length - 1) {
-    stopPlay();
-    renderStep();
-    return;
-  }
-  const delay = Math.round(920 / state.speed);
-  state.timer = setTimeout(() => {
-    state.idx++;
-    renderStep();
-    scheduleNext();
-  }, delay);
-}
-
-function togglePlay() {
-  if (state.playing) {
-    stopPlay();
-    renderStep();
-    return;
-  }
-  if (state.idx >= state.steps.length - 1) state.idx = 0;
-  state.playing = true;
-  $('playIco').innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
-  renderStep();
-  scheduleNext();
-}
-
-function updateModeSlider() {
-  const dock = $('modeDock');
-  const onBtn = dock.querySelector('.mode-btn.on');
-  const slider = $('modeSlider');
-  if (!onBtn || !slider) return;
-  slider.style.width = `${onBtn.offsetWidth}px`;
-  slider.style.transform = `translateX(${onBtn.offsetLeft - 3}px)`;
-}
-
-function rebuild(resetToZero = true) {
-  stopPlay();
-  const k = activeK();
-  const N = state.nums.length;
+function rollRandomArrayForK(k, N, winMode) {
   const thr = Math.floor(N / k);
-  $('inSummary').textContent = `N = ${N}`;
-  $('inSub').textContent = `K=${k} · >${thr}`;
-  state.steps = buildSteps(state.nums, state.mode, k);
-  state.idx = resetToZero ? 0 : Math.min(state.idx, state.steps.length - 1);
-  renderAnalysis();
-  renderStep();
-  updateModeSlider();
+  let numWin;
+  if (winMode === 'auto') {
+    const choices = [0, 1, Math.min(2, k - 1), k - 1];
+    numWin = choices[Math.floor(Math.random() * choices.length)];
+  } else if (winMode === 'max') {
+    numWin = k - 1;
+  } else {
+    numWin = Math.min(k - 1, parseInt(winMode, 10) || 0);
+  }
+  if (numWin * (thr + 1) > N) numWin = Math.floor(N / (thr + 1));
+
+  const arr = [];
+  const used = new Set();
+  const pickVal = () => {
+    let v;
+    do { v = Math.floor(Math.random() * 12) + 1; } while (used.has(v));
+    used.add(v);
+    return v;
+  };
+  for (let w = 0; w < numWin; w++) {
+    const v = pickVal();
+    const extra = (w === 0 && arr.length + (thr + 2) + (numWin - 1) * (thr + 1) <= N && Math.random() < 0.45) ? 1 : 0;
+    for (let c = 0; c < thr + 1 + extra; c++) arr.push(v);
+  }
+  const noisePool = [];
+  for (let x = 1; x <= 28; x++) if (!used.has(x)) noisePool.push(x);
+  // Shuffle noise pool so values feel varied
+  for (let i = noisePool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [noisePool[i], noisePool[j]] = [noisePool[j], noisePool[i]];
+  }
+  const noiseCounts = new Map();
+  let ni = 0;
+  while (arr.length < N) {
+    const v = noisePool[ni % noisePool.length];
+    ni++;
+    const curC = noiseCounts.get(v) || 0;
+    if (curC < thr) {
+      arr.push(v);
+      noiseCounts.set(v, curC + 1);
+    } else if (ni > 200) {
+      arr.push(30 + arr.length);
+    }
+  }
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
-/* Input Validation */
 function parseArrayInput(str) {
   const trimmed = str.trim();
   if (!trimmed) return { ok: false, err: 'Array cannot be empty. Enter 1 to 32 integers.' };
@@ -3088,7 +3251,7 @@ function validateModal() {
   const apply = $('btnApply');
   if (!res.ok) {
     st.className = 'status-bar err';
-    st.textContent = res.err;
+    st.textContent = `✕ ${res.err}`;
     apply.disabled = true;
     return null;
   }
@@ -3097,18 +3260,111 @@ function validateModal() {
   const thr = Math.floor(N / k);
   const wins = trueWinners(res.arr, k);
   st.className = 'status-bar ok';
-  st.textContent = `Valid · N = ${N} · K = ${k} (${k - 1} slots) · threshold > ${thr} · True winners: [${wins.map(w => w.val).join(', ')}]`;
+  st.innerHTML = `✓ Valid · ${H.arr('N')} = ${H.arr(N)} · ${H.k('K')} = ${H.k(k)} (${k - 1} slots) · ${H.kT('Threshold')} &gt; ${H.k(thr)} · ${H.winT('Winners')}: [${wins.map(w => H.win(w.val)).join(', ')}]`;
   apply.disabled = false;
   return res.arr;
 }
 
+function renderModalScenarios() {
+  const k = state.modalK;
+  $('modalPctLbl').innerHTML = `Strict &gt; ${H.k(pctStr(k))} (${k - 1} slots)`;
+  $('modalKSlider').value = k;
+  $('modalKNum').textContent = k;
+  $('diceKLbl').textContent = `K = ${k}`;
+  $('scenarioHead').innerHTML = `Curated Scenarios Exclusively for ${H.k('K')} = ${H.k(k)} (&gt; ${pctStr(k)})`;
+
+  $('modalKPills').innerHTML = [2, 3, 4, 5, 6, 7, 8].map(v => `
+    <button class="k-pill ${v === k ? 'on' : ''}" data-mk="${v}">${H.k('K')} = ${v} (${pctStr(v)})</button>
+  `).join('');
+  document.querySelectorAll('#modalKPills .k-pill').forEach(b => {
+    b.onclick = () => {
+      state.modalK = Number(b.dataset.mk);
+      renderModalScenarios();
+      validateModal();
+    };
+  });
+
+  const list = scenariosForK(k);
+  $('scenarioList').innerHTML = list.map((sc, idx) => `
+    <button class="preset-btn" data-sc="${idx}">
+      <div class="preset-top">
+        <strong>${sc.title}</strong>
+        <span class="preset-badge">${sc.tag}</span>
+      </div>
+      <div class="preset-arr">[${sc.arr.join(', ')}]</div>
+      <div class="preset-why">${sc.why}</div>
+    </button>
+  `).join('');
+
+  document.querySelectorAll('#scenarioList .preset-btn').forEach(b => {
+    b.onclick = () => {
+      const sc = list[Number(b.dataset.sc)];
+      state.k = state.modalK;
+      state.nums = sc.arr.slice();
+      closeModals();
+      rebuild(true);
+    };
+  });
+}
+
+function syncTopKControls() {
+  const k = state.k;
+  document.querySelectorAll('#kQuick .kq-btn').forEach(b => {
+    b.classList.toggle('on', Number(b.dataset.k) === k);
+  });
+  $('topKVal').innerHTML = `${H.k('K')} = ${k}`;
+  $('topKDec').disabled = k <= 2;
+  $('topKInc').disabled = k >= 12;
+  const N = state.nums.length;
+  const thr = Math.floor(N / k);
+  $('inSummary').innerHTML = `${H.arr('N')} = ${N} · ${H.kT('Thr')} &gt; ${H.k(thr)}`;
+}
+
+function setK(newK) {
+  const clamped = Math.max(2, Math.min(12, newK));
+  if (clamped === state.k) return;
+  state.k = clamped;
+  rebuild(true);
+}
+
+function stopPlay() {
+  state.playing = false;
+  if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+  $('playIco').innerHTML = '<path d="M8 5.14v14l11-7-11-7z"/>';
+}
+
+function scheduleNext() {
+  if (!state.playing) return;
+  if (state.idx >= state.steps.length - 1) { stopPlay(); renderStep(); return; }
+  state.timer = setTimeout(() => { state.idx++; renderStep(); scheduleNext(); }, Math.round(920 / state.speed));
+}
+
+function togglePlay() {
+  if (state.playing) { stopPlay(); renderStep(); return; }
+  if (state.idx >= state.steps.length - 1) state.idx = 0;
+  state.playing = true;
+  $('playIco').innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+  renderStep();
+  scheduleNext();
+}
+
+function rebuild(resetToZero = true) {
+  stopPlay();
+  syncTopKControls();
+  state.steps = buildSteps(state.nums, state.k, state.skipPass2K2);
+  state.idx = resetToZero ? 0 : Math.min(state.idx, state.steps.length - 1);
+  renderAnalysis();
+  renderStep();
+}
+
 function openSettings() {
   stopPlay();
-  state.modalK = activeK();
+  state.modalK = state.k;
   $('inArray').value = state.nums.join(', ');
-  document.querySelectorAll('#kPills .k-pill').forEach(b => {
-    b.classList.toggle('on', Number(b.dataset.k) === state.modalK);
-  });
+  $('randN').value = Math.max(4, Math.min(26, state.nums.length));
+  $('randNVal').textContent = $('randN').value;
+  $('randSizeLbl').innerHTML = `${H.arr('N')} = ${$('randN').value}`;
+  renderModalScenarios();
   validateModal();
   $('settingsModal').classList.add('open');
   $('settingsModal').setAttribute('aria-hidden', 'false');
@@ -3128,60 +3384,23 @@ function closeModals() {
   });
 }
 
-function generateRandomArray() {
-  const N = Math.max(4, Math.min(24, parseInt($('randN').value, 10) || 11));
-  const k = state.modalK;
-  const thr = Math.floor(N / k);
-  const modeW = $('randW').value;
-  let numWin = modeW === 'max' ? (k - 1) : Math.min(k - 1, parseInt(modeW, 10) || 0);
-  if (numWin * (thr + 1) > N) numWin = Math.floor(N / (thr + 1));
-
-  const arr = [];
-  const used = new Set();
-  const pickVal = () => {
-    let v;
-    do { v = Math.floor(Math.random() * 9) + 1; } while (used.has(v));
-    used.add(v);
-    return v;
-  };
-
-  for (let w = 0; w < numWin; w++) {
-    const v = pickVal();
-    for (let c = 0; c < thr + 1; c++) arr.push(v);
-  }
-  const noisePool = [];
-  for (let x = 1; x <= 15; x++) if (!used.has(x)) noisePool.push(x);
-  const noiseCounts = new Map();
-  let ni = 0;
-  while (arr.length < N) {
-    const v = noisePool[ni % noisePool.length];
-    ni++;
-    const curC = noiseCounts.get(v) || 0;
-    if (curC < thr) {
-      arr.push(v);
-      noiseCounts.set(v, curC + 1);
-    } else if (ni > 100) {
-      arr.push(20 + arr.length);
-    }
-  }
-  // Fisher-Yates shuffle
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  $('inArray').value = arr.join(', ');
-  validateModal();
+function quickDiceRoll() {
+  const btn = $('btnQuickDice');
+  btn.classList.remove('dice-spin');
+  void btn.offsetWidth;
+  btn.classList.add('dice-spin');
+  const targetN = Math.max(state.k + 3, Math.min(18, state.nums.length || 10));
+  state.nums = rollRandomArrayForK(state.k, targetN, 'auto');
+  rebuild(true);
 }
 
 /* Wire Events */
-document.querySelectorAll('#modeDock .mode-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#modeDock .mode-btn').forEach(b => b.classList.remove('on'));
-    btn.classList.add('on');
-    state.mode = btn.dataset.mode;
-    rebuild(true);
-  });
+document.querySelectorAll('#kQuick .kq-btn').forEach(b => {
+  b.addEventListener('click', () => setK(Number(b.dataset.k)));
 });
+$('topKDec').onclick = () => setK(state.k - 1);
+$('topKInc').onclick = () => setK(state.k + 1);
+$('btnQuickDice').onclick = quickDiceRoll;
 
 document.querySelectorAll('.stab').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -3200,20 +3419,13 @@ $('btnCodeJump').addEventListener('click', () => {
 });
 
 $('btnCopy').addEventListener('click', async () => {
-  const raw = METHOD_META[state.mode].code;
-  const clean = raw
+  const clean = activeCodeLines()
     .map(ln => ln.replace(/\/\/.*$/, '').replace(/\s+$/, ''))
     .filter(ln => ln.trim().length > 0)
     .join('\n');
-  try {
-    await navigator.clipboard.writeText(clean);
-  } catch (_) {
+  try { await navigator.clipboard.writeText(clean); } catch (_) {
     const ta = document.createElement('textarea');
-    ta.value = clean;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    ta.remove();
+    ta.value = clean; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
   }
   const btn = $('btnCopy');
   btn.classList.add('copied');
@@ -3226,11 +3438,7 @@ $('bPrev').onclick = () => { stopPlay(); if (state.idx > 0) { state.idx--; rende
 $('bNext').onclick = () => { stopPlay(); if (state.idx < state.steps.length - 1) { state.idx++; renderStep(); } };
 $('bEnd').onclick = () => { stopPlay(); state.idx = state.steps.length - 1; renderStep(); };
 $('bPlay').onclick = togglePlay;
-$('scrub').addEventListener('input', (e) => {
-  stopPlay();
-  state.idx = Number(e.target.value);
-  renderStep();
-});
+$('scrub').addEventListener('input', (e) => { stopPlay(); state.idx = Number(e.target.value); renderStep(); });
 
 document.querySelectorAll('#spdGroup .spd-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -3251,10 +3459,7 @@ $('btnTheme').onclick = () => {
 $('btnRail').onclick = () => {
   state.railOpen = !state.railOpen;
   $('studyPane').classList.toggle('collapsed', !state.railOpen);
-  setTimeout(() => {
-    updateModeSlider();
-    if (state.steps[state.idx]) drawFrequencySVG(state.steps[state.idx]);
-  }, 280);
+  setTimeout(() => { if (state.steps[state.idx]) drawFrequencySVG(state.steps[state.idx]); }, 280);
 };
 
 document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', closeModals));
@@ -3262,50 +3467,39 @@ document.querySelectorAll('.modal-veil').forEach(v => {
   v.addEventListener('click', (e) => { if (e.target === v) closeModals(); });
 });
 
+$('modalKSlider').addEventListener('input', (e) => {
+  state.modalK = Number(e.target.value);
+  renderModalScenarios();
+  validateModal();
+});
 $('inArray').addEventListener('input', validateModal);
-document.querySelectorAll('#kPills .k-pill').forEach(b => {
+$('randN').addEventListener('input', (e) => {
+  $('randNVal').textContent = e.target.value;
+  $('randSizeLbl').innerHTML = `${H.arr('N')} = ${e.target.value}`;
+});
+document.querySelectorAll('#winnerPills .w-pill').forEach(b => {
   b.addEventListener('click', () => {
-    state.modalK = Number(b.dataset.k);
-    document.querySelectorAll('#kPills .k-pill').forEach(x => x.classList.toggle('on', x === b));
-    validateModal();
+    document.querySelectorAll('#winnerPills .w-pill').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    state.randWinMode = b.dataset.w;
   });
 });
+$('btnGenRand').onclick = () => {
+  const N = Number($('randN').value) || 10;
+  const arr = rollRandomArrayForK(state.modalK, N, state.randWinMode);
+  $('inArray').value = arr.join(', ');
+  validateModal();
+};
 
-$('btnGenRand').onclick = generateRandomArray;
 $('btnApply').onclick = () => {
   const arr = validateModal();
   if (!arr) return;
   state.nums = arr;
-  const k = state.modalK;
-  if (k === 2) state.mode = 'k2';
-  else if (k === 3) state.mode = 'k3';
-  else if (k === 4) state.mode = 'k4';
-  else { state.mode = 'kgen'; state.genK = k; }
-  document.querySelectorAll('#modeDock .mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === state.mode));
+  state.k = state.modalK;
   closeModals();
   rebuild(true);
 };
 
-// Populate Presets
-$('presetGrid').innerHTML = PRESETS.map((p, idx) => `
-  <button class="preset-btn" data-p="${idx}">
-    <strong>${p.name}</strong>
-    <span>[${p.arr.join(', ')}] · ${p.note}</span>
-  </button>
-`).join('');
-document.querySelectorAll('.preset-btn').forEach(b => {
-  b.addEventListener('click', () => {
-    const p = PRESETS[Number(b.dataset.p)];
-    state.nums = p.arr.slice();
-    state.mode = p.mode;
-    if (p.mode === 'kgen') state.genK = p.k;
-    document.querySelectorAll('#modeDock .mode-btn').forEach(x => x.classList.toggle('on', x.dataset.mode === state.mode));
-    closeModals();
-    rebuild(true);
-  });
-});
-
-// Keyboard Shortcuts
 document.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   if (e.key === 'Escape') { closeModals(); return; }
@@ -3320,21 +3514,16 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'End') { e.preventDefault(); $('bEnd').click(); }
   else if (e.key === 's' || e.key === 'S') { e.preventDefault(); openSettings(); }
   else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openNotes(); }
+  else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); quickDiceRoll(); }
 });
 
-// Crisp 1:1 SVG Resize Handling
 let resizeTimer = null;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    updateModeSlider();
-    if (state.steps[state.idx]) drawFrequencySVG(state.steps[state.idx]);
-  }, 60);
+  resizeTimer = setTimeout(() => { if (state.steps[state.idx]) drawFrequencySVG(state.steps[state.idx]); }, 60);
 });
 
-// Boot
 rebuild(true);
-requestAnimationFrame(updateModeSlider);
 })();
 </script>
 </body>
